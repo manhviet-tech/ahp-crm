@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Chăm sóc khách hàng AHP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html{color-scheme:light}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f5,#0c1210);--surf:light-dark(#ffffff,#131b18);--ink:light-dark(#13201c,#e8efe9);--mute:light-dark(#5b6b66,#9fb0aa);
+--line:light-dark(#dfe5e2,#26312d);--soft:light-dark(#eef2f0,#1a2420);
+--deep:#00463c;--deep2:light-dark(#00463c,#06352e);--lime:#e6f5c8;--coral:#ff6f59;--coralBg:light-dark(#ffe6e1,#3a1c17);
+--hot:light-dark(#d23a22,#ff8a75);--warm:light-dark(#b86e00,#ffbf5c);--cold:light-dark(#2f6f8f,#8cc3de);--ok:light-dark(#00704f,#6fd8ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep2);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+header h1{font-size:clamp(30px,4.6vw,48px);color:#fff}
+header p{color:var(--lime);margin:.5rem 0 0;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(230,245,200,.35)}
+.kpi{padding:14px 16px 4px 0;border-right:1px solid rgba(230,245,200,.2)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font:700 clamp(34px,5vw,52px)/1 "Inter Tight",sans-serif;color:#fff}
+.kpi span{color:var(--lime);font-size:14px}
+.kpi.alert b{color:var(--coral)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 14px 11px;font:600 15px Inter,sans-serif;color:var(--mute);cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
+:root[data-theme=dark] nav button[aria-selected=true]{border-color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button[aria-selected=true]{border-color:var(--lime)}}
+button,select,input,textarea{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+.btn.lime{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px}
+.note{font-size:14px;color:var(--mute)}
+.status{padding:10px 14px;border-radius:8px;background:var(--soft);margin-bottom:16px}
+.status.err{background:var(--coralBg)}
+/* queue */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card.over{border-color:var(--coral);box-shadow:inset 4px 0 0 var(--coral)}
+.card h3{font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.t-Hot{color:var(--hot)}.t-Warm{color:var(--warm)}.t-Cold{color:var(--cold)}
+.due{font-size:14px;font-weight:600}.due.late{color:var(--hot)}
+.phone{font-variant-numeric:tabular-nums}
+.sec{display:grid;gap:22px}
+.secH{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.secH h2{font-size:24px}
+/* table */
+.filters{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:800px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+td .sub{display:block;font-size:13px;color:var(--mute)}
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:22px;border-radius:4px;background:var(--deep)}
+:root[data-theme=dark] .bar i{background:#6fd8ae}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#6fd8ae}}
+.bar i.hot{background:var(--coral)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+/* log */
+.logs{display:grid;gap:0}
+.log{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.log a{color:inherit;font-weight:600}
+/* dialog */
+dialog{border:0;padding:0;border-radius:14px;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,30,25,.55)}
+.dh{background:var(--deep2);color:#fff;padding:18px 20px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;position:sticky;top:0;z-index:1}
+.dh h2{font-size:22px;color:#fff}.dh p{margin:4px 0 0;color:var(--lime);font-size:14px}
+.db{padding:18px 20px;display:grid;gap:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;display:grid;gap:12px}
+legend{font-weight:600;padding:0 6px}
+.x{background:none;border:0;color:#fff;font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+.empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:7.5em minmax(0,1fr) 2.5em}}
+.me{display:flex;align-items:center;gap:8px;color:var(--lime);font-size:14px;font-weight:600}
+.me select{width:auto;min-width:190px;margin:0;background:#fff;color:#00463c;border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chips button b{font-variant-numeric:tabular-nums;margin-left:4px;opacity:.75}
+.kind{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--coralBg);color:var(--hot)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.quick .btn{min-height:40px;padding:0 12px;font-size:14px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:#13201c;color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast button{background:var(--lime);color:#00463c;border:0;border-radius:8px;min-height:40px;padding:0 14px;font-weight:700;cursor:pointer}
+.chk{display:flex!important;gap:10px;align-items:center;color:var(--ink)!important;font-size:15px!important}
+.chk input{width:22px;height:22px;min-height:0;margin:0;flex:none}
+.rule{border-left:4px solid var(--deep);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0;font-size:14px}
+.steps{display:flex;gap:3px;align-items:center;margin:2px 0}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--line);min-width:14px}
+.steps i.on{background:var(--deep)}
+:root[data-theme=dark] .steps i.on{background:#6fd8ae}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps i.on{background:#6fd8ae}}
+.steps.lost i{background:var(--coralBg)}.steps.won i{background:var(--ok)}
+.stk{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--soft);min-width:120px}
+.stk span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bulk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--lime);color:#00463c}
+.bulk select{width:auto;min-width:180px}
+.bulk .btn{background:#fff;color:#00463c}
+td.ck,th.ck{width:44px}td.ck input,th.ck input{width:22px;height:22px;min-height:0;margin:0}
+.prog{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+details.lane{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.lane summary{cursor:pointer;padding:14px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-weight:600;min-height:44px}
+details.lane[open] summary{border-bottom:1px solid var(--line)}
+.num{font-variant-numeric:tabular-nums}
+.warnTxt{color:var(--hot);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- giao diện chuyên nghiệp ---- */
+[hidden]{display:none!important}
+header{padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:0!important}
+.brand{display:flex;align-items:center;gap:12px;color:var(--lime);font-size:15px;font-weight:600;margin-bottom:10px}
+.brand img{width:auto;height:34px;padding:5px;background:#fff;border-radius:9px;box-sizing:content-box}
+header h1{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.01em}
+header p{font-size:15px;opacity:.9}
+.top{align-items:center}
+.kpis{margin-top:22px;border-top:0;gap:10px;padding-bottom:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.kpi{background:rgba(255,255,255,.07);border:1px solid rgba(230,245,200,.16);border-radius:12px;padding:14px 16px}
+.kpi:last-child{border-right:1px solid rgba(230,245,200,.16)}
+.kpi b{font-size:clamp(28px,3.4vw,38px);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px}
+.kpi.alert{background:rgba(255,111,89,.14);border-color:rgba(255,111,89,.45)}
+nav{background:var(--surf);box-shadow:0 1px 0 var(--line)}
+nav .wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:none}
+nav .wrap{max-width:calc(1240px + 2*max(5vw,16px))}
+nav button{font-size:14px;padding:14px 12px 11px}
+nav button .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--coral);color:#fff;font-size:12px;line-height:20px;text-align:center}
+main.band{padding-top:24px}
+.secH h2,.sec h2{font-size:20px!important;letter-spacing:-.005em}
+.panel,.scroll,details.lane,.card,.empty,.prog,.rule,fieldset{background:var(--surf)}
+.scroll{border:1px solid var(--line);border-radius:12px}
+.scroll table{margin:0}
+th{background:var(--soft);border-bottom:1px solid var(--line);padding:10px 12px;white-space:nowrap}
+td{padding:11px 12px}
+tbody tr:last-child td{border-bottom:0}
+.card{border-radius:12px;box-shadow:0 1px 2px rgba(0,40,30,.05);gap:6px;padding:16px 16px 12px}
+.card.over{border-color:var(--line);box-shadow:inset 4px 0 0 var(--coral),0 1px 2px rgba(0,40,30,.05)}
+.card h3{font-size:17px;line-height:1.3}
+.card .act{font-size:15px}
+.card .meta{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.card .phone{color:var(--ink);font-weight:600}
+.quick{border-top:1px dashed var(--line)}
+.quick .btn{background:transparent;border-color:transparent;color:var(--deep);padding:0 8px;min-height:36px}
+.quick .btn:hover{background:var(--soft)}
+:root[data-theme=dark] .quick .btn{color:#6fd8ae}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .quick .btn{color:#6fd8ae}}
+.btn{transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--mute)}
+.btn.pri:hover{background:#00382f}
+.chip{font-size:12px;padding:2px 8px}
+.chips button{background:var(--surf);font-size:14px}
+.kpi.alert b{color:#ff9b8a}
+.charts>div{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px}
+.logs .log:last-child{border-bottom:0}
+#logList,#hist{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+#hist{padding:0 12px}
+.filters{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px}
+.rule{border-left-color:var(--ok)}
+dialog{background:var(--surf);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dh{padding:16px 20px}
+.dh h2{font-size:20px}
+fieldset{border-radius:12px}
+legend{font-size:15px}
+.bulk{border-radius:12px}
+.empty{border-style:dashed}
+.due{font-size:13px}
+#toast[hidden]{display:none!important}
+dialog#dlg{overflow:hidden;width:min(800px,calc(100vw - 24px))}
+#frm{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+#frm .dh{position:static;flex:none}
+.dtop{flex:none;padding:14px 20px 0;display:grid;gap:12px;border-bottom:1px solid var(--line);background:var(--surf)}
+.dtop .prog{background:var(--soft);border:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 12px;font-size:13px}
+.dtop .prog .steps{width:150px;flex:none;margin:0}
+.dtop .prog .steps i{height:6px}
+.dtop{gap:10px;padding-top:12px}
+.dtabs{display:flex;gap:2px;overflow-x:auto;margin-bottom:-1px}
+.dtabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;font:600 14px Inter,sans-serif;color:var(--mute);cursor:pointer;min-height:44px}
+.dtabs button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
+:root[data-theme=dark] .dtabs button[aria-selected=true]{border-color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dtabs button[aria-selected=true]{border-color:var(--lime)}}
+.dtabs b{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--soft);font-size:12px;line-height:20px;text-align:center;color:var(--mute)}
+.dtabs b:empty{display:none}
+.dbody{flex:1;overflow:auto;padding:16px 20px 20px;min-height:0}
+.dp{display:grid;gap:16px}
+.dfoot{flex:none;display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surf)}
+.dfoot .note{margin-right:auto}
+.recent{display:grid;gap:6px;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.recent .rh{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--mute)}
+.recent .rh button{background:none;border:0;padding:0;color:var(--deep);font:600 13px Inter,sans-serif;cursor:pointer;min-height:24px}
+:root[data-theme=dark] .recent .rh button{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .recent .rh button{color:var(--lime)}}
+.recent .ri{font-size:14px}.recent .ri time{color:var(--mute);margin-right:8px;font-variant-numeric:tabular-nums}
+.tl{display:grid;gap:0}
+.tl .ti{display:grid;grid-template-columns:92px 18px minmax(0,1fr);gap:0 10px;position:relative}
+.tl .ti time{font-size:13px;color:var(--mute);padding-top:12px;text-align:right;font-variant-numeric:tabular-nums}
+.tl .dot{position:relative}
+.tl .dot::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl .ti:first-child .dot::before{top:16px}.tl .ti:last-child .dot::before{bottom:calc(100% - 16px)}
+.tl .dot::after{content:"";position:absolute;left:3px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--surf);border:2px solid var(--deep)}
+:root[data-theme=dark] .tl .dot::after{border-color:#6fd8ae}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tl .dot::after{border-color:#6fd8ae}}
+.tl .ti.sys .dot::after{border-color:var(--mute);background:var(--soft)}
+.tl .body{padding:9px 0 12px;border-bottom:1px solid var(--line)}
+.tl .ti:last-child .body{border-bottom:0}
+.tl .body .meta{font-size:13px;color:var(--mute);margin-top:2px}
+.tl .ti.sys .body{color:var(--mute);font-size:14px}
+#hFilter button{min-height:36px;font-size:13px}
+@media(max-width:600px){.tl .ti{grid-template-columns:72px 18px minmax(0,1fr)}.dtop,.dbody,.dfoot{padding-left:14px;padding-right:14px}}
+@media(max-width:600px){header h1{font-size:26px}.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:26px}.me select{min-width:0;width:100%}.me{width:100%}}
+/* ---- hỗ trợ tư vấn ---- */
+.hb{background:var(--deep2);color:#fff;border-radius:14px;padding:22px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.hb{grid-template-columns:1fr}}
+.hb h2{color:#fff;font-size:clamp(20px,2.6vw,26px)!important;line-height:1.2}
+.hb .eb{color:var(--lime);font-size:14px;font-weight:600;margin-bottom:6px}
+.hb ul{margin:12px 0 0;padding-left:18px;display:grid;gap:6px;color:#e9f3ef;font-size:15px}
+.hb ul b{color:#fff}
+.hn{background:rgba(255,255,255,.08);border:1px solid rgba(230,245,200,.25);border-radius:12px;padding:16px;display:grid;gap:4px;align-content:start}
+.hn .k{font-size:13px;color:var(--lime);font-weight:600}
+.hn .d{font:700 clamp(34px,4.6vw,46px)/1 "Inter Tight",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.hn .t{font-size:15px;color:#fff}
+.hn .s{font-size:13px;color:#cfe3dc;border-top:1px solid rgba(230,245,200,.2);padding-top:8px;margin-top:6px;display:grid;gap:3px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.jump button:hover{border-color:var(--mute)}
+.hs{scroll-margin-top:64px;display:grid;gap:14px}
+.hs>p.note{margin:-6px 0 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;counter-reset:st}
+.fs{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start;border-top:5px solid var(--sc,var(--deep))}
+.fs h3{font-size:16px;display:flex;gap:8px;align-items:center}
+.fs h3::before{counter-increment:st;content:counter(st);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:13px;flex:none}
+.fs p{margin:0;font-size:14px}
+.fs .go{font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+.fs .go b{color:var(--ink)}
+.script{display:grid;gap:10px}
+.say{background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--deep);border-radius:0 12px 12px 0;padding:12px 16px;display:grid;gap:6px}
+:root[data-theme=dark] .say{border-left-color:#6fd8ae}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .say{border-left-color:#6fd8ae}}
+.say h3{font-size:15px}
+.say q{display:block;font-size:15px;quotes:"“" "”"}
+.say ol,.say ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.say .note{font-size:13px}
+.tpl{display:grid;gap:8px;background:var(--soft);border-radius:12px;padding:14px 16px}
+.tpl pre{margin:0;white-space:pre-wrap;font:15px/1.55 Inter,sans-serif}
+.objs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.ob{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.ob h3{font-size:16px;color:var(--hot)}
+.ob h3::before{content:"Khách nói: ";color:var(--mute);font-weight:600;font-size:13px}
+.ob p{margin:0;font-size:15px}
+.ob .rec{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;align-content:start}
+.box h3{font-size:16px}
+.box ol,.box ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:15px}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px}
+.codes b{display:inline-block;min-width:2.6em;font-variant-numeric:tabular-nums}
+.codes .ch{grid-column:span 1;font-size:13px;font-weight:600;color:var(--mute);padding-top:4px}
+.cal{display:grid;gap:0;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.cal .ci{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.cal .ci:last-child{border-bottom:0}
+.cal .dt{font:700 18px/1.2 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.cal .ci p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.cal .ci.next{background:linear-gradient(90deg,var(--lime),transparent 70%);margin:0 -16px;padding-left:16px;padding-right:16px}
+:root[data-theme=dark] .cal .ci.next{background:linear-gradient(90deg,#1f3a2c,transparent 70%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cal .ci.next{background:linear-gradient(90deg,#1f3a2c,transparent 70%)}}
+.cal .left{font-size:13px;font-weight:700;white-space:nowrap}
+.ref{font-size:12px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+@media(max-width:560px){.cal .ci{grid-template-columns:1fr}.cal .left{order:-1}}
+details.faq{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+details.faq summary{cursor:pointer;padding:13px 0;font-weight:600;min-height:44px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+details.faq[open] summary{border-bottom:1px solid var(--line)}
+details.faq .fb{padding:12px 0 14px;display:grid;gap:8px;font-size:15px}
+details.faq .fb p{margin:0}
+details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.faqs{display:grid;gap:8px}
+.laws{display:grid;gap:0}
+.lw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lw:last-child{border-bottom:0}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;align-self:start}
+.tag.ok{background:light-dark(#dff3ea,#123326);color:var(--ok)}
+.tag.upd{background:light-dark(#fff1d6,#3a2a0c);color:var(--warm)}
+.tag.old{background:var(--coralBg);color:var(--hot)}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.doc{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.doc a{font-weight:600;color:var(--ink);text-decoration:none}
+.doc a:hover{text-decoration:underline}
+.doc p{margin:0;font-size:14px;color:var(--mute)}
+.doc .row{gap:6px}
+.copied{font-size:13px;color:var(--ok);font-weight:600}
+/* ---- đăng nhập & tài khoản ---- */
+.auth{position:fixed;inset:0;z-index:50;background:var(--deep2);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.authBox{background:var(--surf);color:var(--ink);border-radius:16px;padding:28px;width:min(420px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.authBox h2{font:700 24px/1.2 "Inter Tight",sans-serif;margin:0}
+.authBox .logo{height:44px;width:auto}
+.authBox label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.authBox input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.authBox .err{color:var(--hot)}
+.authBox a{color:var(--ink)}
+.whoami{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#cfe3dc}
+.whoami b{color:#fff}
+.whoami .btn{min-height:36px;padding:0 12px;font-size:13px}
+.acct{font-size:13px;color:var(--mute)}
+.acct b{color:var(--ink)}
+.is-member .admin-only{display:none!important}
+#me:disabled{opacity:1}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><div class="brand"><img src="data:image/png;base64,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" alt="Logo AHP Group" width="96" height="95">AHP Group · Nhóm tư vấn</div><h1>Chăm sóc khách hàng</h1>
+    <p id="lead">Phân công, gọi điện và theo dõi tiến độ chăm sóc từng doanh nghiệp.</p></div>
+    <div class="row"><label class="me" for="me">Tôi là<select id="me"></select></label><button class="btn lime" id="addBtn" type="button">+ Khách hàng</button><button class="btn admin-only" id="addTeamBtn" type="button">+ Người tư vấn</button><button class="btn" id="logoutBtn" type="button" title="Thoát khỏi trang trên máy này">Thoát</button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi alert"><b id="kDue">–</b><span id="kDueL">Cần gọi đến hôm nay</span></div>
+    <div class="kpi"><b id="kHot">–</b><span>Khách Hot / Warm</span></div>
+    <div class="kpi"><b id="kQuote">–</b><span>Đang tư vấn / báo giá</span></div>
+    <div class="kpi"><b id="kWeek">–</b><span>Lượt liên hệ 7 ngày qua</span></div>
+    <div class="kpi"><b id="kAll">–</b><span>Doanh nghiệp theo dõi</span></div>
+  </div>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-v="queue" aria-selected="true">Hàng đợi gọi<span class="cnt" id="tabCnt" hidden></span></button>
+  <button role="tab" data-v="team" aria-selected="false">Phân công & tiến độ</button>
+  <button role="tab" data-v="list" aria-selected="false">Khách hàng</button>
+  <button role="tab" data-v="funnel" aria-selected="false">Phễu & hiệu suất</button>
+  <button role="tab" data-v="log" aria-selected="false">Nhật ký</button>
+  <button role="tab" data-v="help" aria-selected="false">Hỗ trợ tư vấn</button>
+</div></nav>
+
+<main class="band"><div class="wrap">
+  <div id="msg" class="status">Đang tải dữ liệu khách hàng…</div>
+
+  <section id="v-queue" class="sec">
+    <div class="secH"><h2 id="qTitle">Cần liên hệ</h2><span class="note" id="qWho"></span></div>
+    <div class="chips" id="qChips" role="group" aria-label="Lọc hàng đợi"></div>
+    <div id="qDue" class="qgrid"></div>
+    <div class="secH"><h2>Sắp tới (7 ngày)</h2></div>
+    <div id="qSoon" class="qgrid"></div>
+  </section>
+
+  <section id="v-list" class="sec" hidden>
+    <div class="filters">
+      <label class="q">Tìm kiếm<input id="fQ" type="search" placeholder="Tên, người liên hệ, SĐT, ngành, SEU"></label>
+      <label>Trạng thái<select id="fS"><option value="">Tất cả</option></select></label>
+      <label>Mức độ<select id="fT"><option value="">Tất cả</option><option>Hot</option><option>Warm</option><option>Cold</option><option value="_">Chưa đánh giá</option></select></label>
+      <label>Tỉnh/TP<select id="fP"><option value="">Tất cả</option></select></label>
+      <label>Ngành<select id="fN"><option value="">Tất cả</option></select></label>
+      <label>Người tư vấn<select id="fO"><option value="">Tất cả</option><option value="-">Chưa giao</option></select></label>
+    </div>
+    <div class="secH"><span class="note" id="listCount"></span><span class="note">Bấm vào dòng để xem và ghi cuộc gọi</span></div>
+    <div class="bulk admin-only" id="listBar" hidden><span id="listSel"></span><select id="listTo" aria-label="Giao cho"></select><button class="btn" type="button" id="listGo">Giao / chuyển người</button><button class="btn" type="button" id="listClear">Bỏ chọn</button><span id="listMsg"></span></div>
+    <div class="scroll"><table class="stack"><thead><tr><th class="ck"><input type="checkbox" id="listAll" aria-label="Chọn tất cả"></th><th>Doanh nghiệp</th><th>Giai đoạn</th><th>Mức độ</th><th>Liên hệ gần nhất</th><th>Việc tiếp theo</th><th>Người tư vấn</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <section id="v-funnel" class="sec" hidden>
+    <div class="charts">
+      <div><h2 style="font-size:20px;margin-bottom:14px">Phễu theo trạng thái</h2><div id="cStatus" class="bars"></div></div>
+      <div><h2 style="font-size:20px;margin-bottom:14px">Mức độ tiềm năng</h2><div id="cTemp" class="bars"></div></div>
+      <div><h2 style="font-size:20px;margin-bottom:14px">Lượt liên hệ theo tuần (12 tuần)</h2><div id="cWeek" class="bars"></div></div>
+      <div><h2 style="font-size:20px;margin-bottom:14px">Lượt liên hệ theo người tư vấn (30 ngày)</h2><div id="cBy" class="bars"></div></div>
+      <div><h2 style="font-size:20px;margin-bottom:14px">Ngành có nhiều khách nhất</h2><div id="cSec" class="bars"></div></div>
+      <div><h2 style="font-size:20px;margin-bottom:14px">Lý do mất deal</h2><div id="cLost" class="logs"></div></div>
+    </div>
+  </section>
+
+  <section id="v-team" class="sec" hidden>
+    <div class="secH"><h2>Tiến độ theo người tư vấn</h2><button class="btn admin-only" type="button" id="addTeamBtn2">+ Thêm người tư vấn</button></div>
+    <div class="rule"><strong>Quy ước chăm sóc:</strong> liên hệ khách trong 2 ngày kể từ khi nhận; khách đang mở luôn có lịch hẹn tiếp theo. Khách vi phạm sẽ tự lên hàng đợi của người phụ trách.</div>
+    <div class="legend" id="stageLegend"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Người tư vấn</th><th>Được giao</th><th>Giai đoạn khách</th><th>Cần gọi</th><th>Chưa liên hệ sau khi giao</th><th>Không có lịch hẹn</th><th>Liên hệ 7 ngày</th><th>Báo giá / Chốt</th></tr></thead><tbody id="teamTbl"></tbody></table></div>
+
+    <div class="secH"><h2>Khách chưa giao</h2><span class="note" id="poolCount"></span></div>
+    <div class="bulk admin-only" id="poolBar"><span id="poolSel">Chọn khách bên dưới rồi giao cho người tư vấn</span><select id="poolTo" aria-label="Giao cho"></select><button class="btn" type="button" id="poolGo">Giao khách đã chọn</button><span id="poolMsg"></span></div>
+    <div class="scroll"><table class="stack"><thead><tr><th class="ck"><input type="checkbox" id="poolAll" aria-label="Chọn tất cả"></th><th>Doanh nghiệp</th><th>Mức độ</th><th>Giai đoạn</th><th>Liên hệ gần nhất</th></tr></thead><tbody id="poolTb"></tbody></table></div>
+
+    <div class="secH"><h2>Danh mục khách của từng người</h2><span class="note">Mở từng người để xem tiến độ từng khách</span></div>
+    <div id="lanes" class="sec" style="gap:10px"></div>
+
+    <div class="secH"><h2>Thành viên nhóm tư vấn</h2><span class="note">Người đang hoạt động xuất hiện trong ô chọn “Người tư vấn” khắp trang</span></div>
+    <div id="teamList" class="qgrid"></div>
+  </section>
+
+  <section id="v-log" class="sec" hidden>
+    <div class="secH"><h2>Nhật ký liên hệ</h2><span class="note" id="logCount"></span></div>
+    <div id="logList" class="logs"></div>
+  </section>
+
+  <section id="v-help" class="sec" hidden>
+    <div class="hb">
+      <div>
+        <div class="eb">Cập nhật quy định · đã đối chiếu văn bản gốc</div>
+        <h2>Từ 20/11/2026, Thông tư 64/2026/TT-BCT thay thế Thông tư 25/2020/TT-BCT</h2>
+        <ul>
+          <li>Cơ sở trọng điểm phải <b>báo cáo việc áp dụng mô hình quản lý năng lượng hằng năm</b> trên dataenergy.vn; chưa áp dụng sẽ bị đưa vào danh sách kiểm tra năm sau <span class="ref">Điều 6</span></li>
+          <li>Kiểm toán năng lượng vẫn <b>3 năm một lần</b>; nộp báo cáo trong <b>30 ngày</b> sau khi phát hành, qua dataenergy.vn tới UBND tỉnh <span class="ref">Điều 8</span></li>
+          <li>Cơ sở <b>mới vào danh sách</b> có 1 năm kể từ quyết định của UBND tỉnh để hoàn thành kiểm toán và áp dụng mô hình quản lý <span class="ref">Điều 6, 8</span></li>
+          <li>Báo cáo kiểm toán phát hành trước 20/11/2026 <b>vẫn có giá trị 3 năm</b> kể từ ngày ban hành <span class="ref">Điều 12</span></li>
+        </ul>
+      </div>
+      <div class="hn" id="hNext">
+        <span class="k">Hạn nghĩa vụ gần nhất của khách</span>
+        <span class="d" id="hnD">–</span>
+        <span class="t" id="hnT"></span>
+        <div class="s" id="hnS"></div>
+      </div>
+    </div>
+
+    <div class="jump" role="group" aria-label="Đi tới mục">
+      <button type="button" data-jump="h-flow">Quy trình 6 bước</button>
+      <button type="button" data-jump="h-find">Tìm đầu mối</button>
+      <button type="button" data-jump="h-call">Kịch bản gọi</button>
+      <button type="button" data-jump="h-obj">Xử lý từ chối</button>
+      <button type="button" data-jump="h-survey">Khai thác thông tin & SEU</button>
+      <button type="button" data-jump="h-cal">Lịch nghĩa vụ</button>
+      <button type="button" data-jump="h-faq">Hỏi đáp pháp lý</button>
+      <button type="button" data-jump="h-docs">Tài liệu</button>
+    </div>
+
+    <div class="hs" id="h-flow">
+      <div class="secH"><h2>Quy trình tư vấn theo giai đoạn</h2><span class="note">Mỗi bước khớp với trạng thái khách trên dashboard</span></div>
+      <div class="flow">
+        <div class="fs" style="--sc:#cdd5d2"><h3>Data mới</h3><p>Việc duy nhất: tìm ra <b>một người cụ thể</b> phụ trách năng lượng, môi trường hoặc cơ điện, cùng <b>SĐT di động hoặc Zalo cá nhân</b> của họ. Gọi tổng đài chỉ để xin thông tin này, không chào dịch vụ qua tổng đài.</p><div class="go">Chuyển tiếp khi <b>có tên + SĐT di động/Zalo cá nhân</b>. Số tổng đài, số bàn, Zalo OA, email chung <b>không tính</b>. Trang chặn lưu nếu thiếu.</div></div>
+        <div class="fs" style="--sc:#a3c4ba"><h3>Đủ thông tin liên lạc</h3><p>Gọi thẳng vào số di động của đầu mối theo kịch bản. Mục tiêu: nói chuyện được với người đó và kết bạn Zalo.</p><div class="go">Ghi kết quả <b>Đã trao đổi</b> hoặc <b>Xin được đầu mối mới</b></div></div>
+        <div class="fs" style="--sc:#6fa898"><h3>Đã liên lạc</h3><p>Ngay trong ngày gửi qua Zalo: hồ sơ năng lực kiểm toán năng lượng và tóm tắt Thông tư 64/2026. Hẹn ngày gọi lại cụ thể.</p><div class="go">Ghi <b>Đã gửi tài liệu</b>; luôn có lịch hẹn tiếp theo</div></div>
+        <div class="fs" style="--sc:#2f8a74"><h3>Đang tư vấn</h3><p>Khai thác theo bộ câu hỏi bên dưới. Ghi <b>Quy trình sản xuất</b> và <b>Các SEU chính</b> vào hồ sơ khách. Đề xuất khảo sát hiện trường.</p><div class="go">Chuyển tiếp khi khách <b>đồng ý nhận báo giá</b></div></div>
+        <div class="fs" style="--sc:#00463c"><h3>Đã báo giá</h3><p>Gửi báo giá đã được duyệt đơn giá, kèm phạm vi và tiến độ. Theo dõi sát, xử lý từ chối, xác nhận người ra quyết định.</p><div class="go">Ghi <b>Đã gửi báo giá</b>; dashboard tự hẹn lại sau 5 ngày</div></div>
+        <div class="fs" style="--sc:#00a05a"><h3>Chốt</h3><p>Bàn giao cho nhóm kỹ thuật. Ghi vào ghi chú: năm kiểm toán và kỳ tiếp theo (+3 năm) để chăm sóc lại, cùng dịch vụ mô hình quản lý năng lượng.</p><div class="go">Khách mất: chọn <b>Mất deal</b> và ghi rõ lý do</div></div>
+      </div>
+    </div>
+
+    <div class="hs" id="h-find">
+      <div class="secH"><h2>Tìm đầu mối cá nhân cho khách Data mới</h2><span class="note">Gọi số công ty thường không ai nghe hoặc bị chặn ở lễ tân</span></div>
+      <div class="two">
+        <div class="box"><h3>Nguồn có sẵn, xem trước khi gọi</h3><ol><li>Lịch sử liên hệ của khách trên trang này: lần gọi cũ thường đã ghi tên, số của ai đó</li><li>File “Danh sách cơ sở trọng điểm 2022” và “QLKH KTNL” trên Drive: cột người đang liên hệ có số di động</li><li>Danh sách đăng ký hội thảo của AHP (form 2025): người đăng ký thường là cán bộ môi trường, năng lượng</li><li>Website, trang tuyển dụng, LinkedIn của công ty: tên trưởng phòng cơ điện, HSE, môi trường</li><li>Zalo OA hoặc fanpage của công ty: nhắn xin đầu mối phụ trách năng lượng</li></ol></div>
+        <div class="box"><h3>Khi buộc phải gọi tổng đài</h3><ul><li>Gọi giờ hành chính, tránh 11h30–13h30; gọi lại vào khung giờ khác nếu không ai nghe</li><li>Hỏi đích danh bộ phận: <q>Cho em xin gặp anh/chị phụ trách năng lượng, môi trường hoặc cơ điện của nhà máy ạ.</q></li><li>Không nối máy được thì xin <b>tên</b> và <b>số di động hoặc Zalo</b> của người đó, hoặc email để gửi công văn</li><li>Ghi ngay vào ô Đầu mối và SĐT, rồi mới chuyển “Đủ thông tin liên lạc”</li><li>Gọi tổng đài 3 lần không được: thử nguồn khác ở bên trái thay vì gọi tiếp</li></ul></div>
+      </div>
+    </div>
+
+    <div class="hs" id="h-call">
+      <div class="secH"><h2>Kịch bản gọi điện</h2><span class="note">Dựa trên Quy trình sale KTNL của AHP, cập nhật theo Thông tư 64/2026</span></div>
+      <div class="script">
+        <div class="say"><h3>1. Mở đầu (với tổng đài, lễ tân)</h3><q>Em chào anh/chị, em là [tên], gọi từ AHP Group, đơn vị tư vấn kiểm toán năng lượng và quản lý năng lượng. Anh/chị cho em xin gặp người phụ trách năng lượng hoặc cơ điện của nhà máy ạ.</q><span class="note">Nếu không nối máy được: xin tên, chức vụ, số máy lẻ hoặc Zalo của người phụ trách, ghi ngay vào hồ sơ.</span></div>
+        <div class="say"><h3>2. Lý do gọi (với người phụ trách)</h3><q>Từ 20/11 năm nay Bộ Công Thương áp dụng Thông tư 64 thay cho Thông tư 25. Ngoài kiểm toán năng lượng 3 năm một lần, cơ sở trọng điểm nay phải báo cáo việc áp dụng mô hình quản lý năng lượng hằng năm trên hệ thống dataenergy.vn, cơ sở nào chưa áp dụng sẽ bị đưa vào danh sách kiểm tra. Em gọi để hỏi nhà máy mình đã chuẩn bị đến đâu, và xem AHP có hỗ trợ được gì không ạ.</q></div>
+        <div class="say"><h3>3. Năm câu hỏi khai thác</h3><ol><li>Nhà máy mình có trong danh sách cơ sở sử dụng năng lượng trọng điểm của tỉnh năm nay không ạ?</li><li>Lần kiểm toán năng lượng gần nhất là năm nào, đơn vị nào làm?</li><li>Nhà máy đã có người quản lý năng lượng có chứng chỉ chưa?</li><li>Báo cáo năm và kế hoạch sử dụng năng lượng đã nộp trên dataenergy.vn chưa ạ?</li><li>Hệ thống nào đang tốn năng lượng nhất: lò hơi, khí nén, máy lạnh, lò nung hay dây chuyền?</li></ol><span class="note">Câu 2 quyết định thời điểm bán: kỳ kiểm toán tiếp theo = năm gần nhất + 3.</span></div>
+        <div class="say"><h3>4. Chốt cuộc gọi</h3><q>Em xin phép kết bạn Zalo để gửi anh/chị hồ sơ năng lực và bản tóm tắt quy định mới. Thứ [..] tuần sau em gọi lại để trao đổi kỹ hơn được không ạ?</q><span class="note">Luôn chốt một ngày gọi lại cụ thể. Ghi nhận cuộc gọi trên dashboard ngay sau khi gác máy.</span></div>
+        <div class="tpl"><div class="row" style="justify-content:space-between"><strong>Tin nhắn Zalo sau cuộc gọi</strong><span class="row"><span class="copied" id="cpMsg" hidden>Đã sao chép</span><button type="button" class="btn" id="cpBtn">Sao chép</button></span></div>
+<pre id="zTpl">Chào anh/chị [tên], em là [tên người tư vấn] – AHP Group, vừa trao đổi với anh/chị qua điện thoại. Em gửi anh/chị hồ sơ năng lực kiểm toán năng lượng của AHP và tóm tắt quy định mới tại Thông tư 64/2026/TT-BCT (hiệu lực từ 20/11/2026). Khi cần đối chiếu kỳ kiểm toán hoặc chuẩn bị mô hình quản lý năng lượng, anh/chị cứ nhắn em ạ.</pre></div>
+      </div>
+    </div>
+
+    <div class="hs" id="h-obj">
+      <div class="secH"><h2>Xử lý từ chối thường gặp</h2></div>
+      <div class="objs">
+        <div class="ob"><h3>Bên em làm kiểm toán rồi</h3><p>Hỏi năm thực hiện và đơn vị đã làm. Kiểm toán là nghĩa vụ 3 năm một lần, nên đây là khách của kỳ tiếp theo. Gợi mở thêm: việc áp dụng mô hình quản lý năng lượng nay phải báo cáo hằng năm, chưa áp dụng sẽ bị đưa vào diện kiểm tra.</p><p class="rec">Ghi chú: năm kiểm toán, đơn vị cũ, kỳ tiếp theo. Hẹn lại trước kỳ khoảng 6 tháng.</p></div>
+        <div class="ob"><h3>Bên em không thuộc diện trọng điểm</h3><p>Danh sách do UBND tỉnh ban hành hằng năm, trước 31/3, nên có thể thay đổi theo mức tiêu thụ. Đề nghị cùng kiểm tra danh sách năm nay; cơ sở mới vào danh sách chỉ có 1 năm để hoàn thành kiểm toán.</p><p class="rec">Ghi chú: mức tiêu thụ ước tính; hẹn lại sau khi có danh sách mới.</p></div>
+        <div class="ob"><h3>Chi phí cao, chưa có ngân sách</h3><p>Kiểm toán là nghĩa vụ bắt buộc 3 năm một lần. Báo cáo phải kèm phân tích hiệu quả đầu tư và có cả nhóm giải pháp không cần chi phí đầu tư, nên khách thấy được lợi ích tiết kiệm. Hỏi thời điểm lập ngân sách năm sau.</p><p class="rec">Ghi chú: thời điểm duyệt ngân sách, người duyệt.</p></div>
+        <div class="ob"><h3>Gửi email đi, khi nào cần sẽ liên hệ</h3><p>Đồng ý gửi, nhưng xin Zalo để gửi bản nhẹ và hỏi một câu khai thác: năm kiểm toán gần nhất. Chốt ngày gọi lại sau khi khách đọc tài liệu.</p><p class="rec">Ghi kết quả: Đã gửi tài liệu.</p></div>
+        <div class="ob"><h3>Đã có đơn vị khác hỗ trợ</h3><p>Không chê đối thủ. Hỏi phạm vi họ đang làm; AHP có thể bổ sung phần còn thiếu như mô hình quản lý năng lượng, kiểm kê khí nhà kính, giải pháp tiết kiệm năng lượng.</p><p class="rec">Ghi chú: tên đơn vị, phạm vi, thời hạn hợp đồng.</p></div>
+        <div class="ob"><h3>Anh/chị không phụ trách việc này</h3><p>Cảm ơn và xin tên, chức vụ, số liên lạc của đúng người phụ trách.</p><p class="rec">Ghi kết quả: Xin được đầu mối mới; cập nhật người liên hệ trong hồ sơ.</p></div>
+      </div>
+    </div>
+
+    <div class="hs" id="h-survey">
+      <div class="secH"><h2>Khai thác thông tin và ghi SEU</h2><span class="note">Từ Phiếu khảo sát năng lượng AHP và Phụ lục III, Thông tư 64/2026</span></div>
+      <div class="two">
+        <div class="box"><h3>Thông tin cần có trước khi báo giá</h3><ol><li>Sản phẩm chính, công suất thiết kế, số ca và số ngày làm việc trong năm</li><li>Tiêu thụ điện, than, dầu, khí, sinh khối, hơi mua ngoài (một năm gần nhất)</li><li>Trạm biến áp: số trạm, công suất kVA</li><li>Mô tả ngắn dây chuyền sản xuất → ghi vào <b>Quy trình sản xuất đặc trưng</b></li><li>Các hệ thống phụ trợ chính → ghi vào <b>Các SEU chính</b> theo mã bên cạnh</li><li>Năm kiểm toán gần nhất; đã có người quản lý năng lượng, đã áp dụng ISO 50001 chưa</li></ol><p class="note" style="margin:0">Khi khách đồng ý khảo sát, đề nghị chuẩn bị: hóa đơn năng lượng và sản lượng theo sản phẩm 3 năm gần nhất, quy trình vận hành, bản vẽ mặt bằng, sổ ghi chép vận hành và các giải pháp tiết kiệm đã làm.</p></div>
+        <div class="box"><h3>Mã hệ thống sử dụng năng lượng</h3><p class="note" style="margin:0">Dùng đúng mã trong mẫu báo cáo của Thông tư 64/2026 để ghi SEU, ví dụ “E4 Khí nén 6 máy 75 kW; T5 Lò hơi than 10 t/h”.</p>
+          <div class="codes"><span class="ch">Hệ thống điện</span><span class="ch">Hệ thống nhiệt</span>
+            <span><b>E1</b>Làm lạnh</span><span><b>T1</b>Lò nung</span>
+            <span><b>E2</b>Làm mát</span><span><b>T2</b>Sấy</span>
+            <span><b>E3</b>Điều hòa không khí</span><span><b>T3</b>Hóa hơi</span>
+            <span><b>E4</b>Khí nén</span><span><b>T4</b>Gia nhiệt chung</span>
+            <span><b>E5</b>Bơm</span><span><b>T5</b>Lò hơi, phân phối hơi</span>
+            <span><b>E6</b>Quạt</span><span><b>T6</b>Phương tiện vận tải</span>
+            <span><b>E7</b>Chiếu sáng</span><span><b>T7</b>Máy nông nghiệp</span>
+            <span><b>E8</b>Gia nhiệt chung</span><span><b>T8</b>Khác</span>
+            <span><b>E9</b>Nước nóng</span><span></span>
+            <span><b>E10</b>Thiết bị sản xuất</span><span></span>
+            <span><b>E11</b>Khác</span><span></span>
+          </div></div>
+      </div>
+    </div>
+
+    <div class="hs" id="h-cal">
+      <div class="secH"><h2>Lịch nghĩa vụ hằng năm của khách</h2><span class="note">Mốc nào sắp đến là lý do tốt để gọi</span></div>
+      <div class="cal" id="calList">
+        <div class="ci" data-md="01-15"><span class="dt">15/01</span><div><strong>Báo cáo tình hình sử dụng năng lượng năm trước</strong> trên dataenergy.vn (Mẫu 1.1). Áp dụng cho cơ sở trọng điểm theo danh sách đã phê duyệt năm N-2 và cơ quan dùng ngân sách nhà nước tiêu thụ điện từ 100.000 kWh/năm. <span class="ref">Điều 4.4a</span></div><span class="left"></span></div>
+        <div class="ci" data-md="03-31"><span class="dt">31/03</span><div><strong>UBND tỉnh ban hành danh sách cơ sở trọng điểm</strong> và gửi Bộ Công Thương. Cơ sở mới vào danh sách tính 1 năm để kiểm toán và áp dụng mô hình quản lý. <span class="ref">Điều 5</span></div><span class="left"></span></div>
+        <div class="ci" data-md="04-30"><span class="dt">30/04</span><div><strong>Kế hoạch năm và báo cáo thực hiện năm trước</strong> (Mẫu 1.2 đến 1.8). Năm đầu chu kỳ 5 năm: thêm kế hoạch 5 năm (Mẫu 2.1 đến 2.6). <span class="ref">Điều 4.4b, c</span></div><span class="left"></span></div>
+        <div class="ci" data-md="06-15"><span class="dt">15/06</span><div><strong>UBND tỉnh báo cáo Bộ tình hình tuân thủ</strong> của từng cơ sở: báo cáo kiểm toán, kế hoạch năm, kế hoạch 5 năm, mô hình quản lý năng lượng. <span class="ref">Điều 7, Mẫu 1.10</span></div><span class="left"></span></div>
+        <div class="ci"><span class="dt">3 năm</span><div><strong>Kiểm toán năng lượng bắt buộc</strong>, gửi báo cáo trong 30 ngày sau khi phát hành. <span class="ref">Điều 8</span></div><span class="left"></span></div>
+      </div>
+    </div>
+
+    <div class="hs" id="h-faq">
+      <div class="secH"><h2>Hỏi đáp pháp lý nhanh</h2><span class="note">Trích Thông tư 64/2026/TT-BCT, trừ khi ghi khác</span></div>
+      <div class="faqs">
+        <details class="faq"><summary>Ai phải kiểm toán năng lượng, bao lâu một lần?<span class="ref">Điều 8</span></summary><div class="fb"><p>Cơ sở sử dụng năng lượng trọng điểm, tức cơ sở có tên trong danh sách UBND tỉnh ban hành hằng năm, phải kiểm toán bắt buộc 3 năm một lần.</p><p>Ngưỡng theo <b>Nghị định 30/2026, Điều 3</b>, giữ nguyên như trước: từ <b>1.000 TOE/năm</b> với cơ sở sản xuất công nghiệp, nông nghiệp và đơn vị vận tải; từ <b>500 TOE/năm</b> với công trình làm trụ sở, văn phòng, nhà ở, giáo dục, y tế, vui chơi, thể thao, khách sạn, siêu thị, nhà hàng, cửa hàng.</p><p>Điểm mới là cách tính: cộng điện, than, dầu, khí và năng lượng khác tại địa chỉ hoạt động; với vận tải là năng lượng cho phương tiện do cơ sở quản lý, mỗi chi nhánh vận tải tính là một cơ sở. <span class="note">Nguồn: tóm tắt của LuatVietnam; bản gốc là bản scan.</span></p></div></details>
+        <details class="faq"><summary>Mô hình quản lý năng lượng gồm những gì?<span class="ref">Điều 6</span></summary><div class="fb"><ol><li>Công bố mục tiêu, chính sách sử dụng năng lượng tiết kiệm và hiệu quả</li><li>Kế hoạch hằng năm và 5 năm; biện pháp thực hiện; trách nhiệm từng tập thể, cá nhân</li><li>Có người quản lý năng lượng theo khoản 1 Điều 35 Luật</li><li>Hệ thống đo đếm đạt chuẩn; thống kê tiêu thụ hằng tháng, SEC, đường cơ sở năng lượng, chỉ số hiệu suất, bảng cân bằng năng lượng</li><li>Thực hiện kiểm toán năng lượng; lựa chọn giải pháp quản lý và công nghệ</li><li>Đào tạo, tập huấn định kỳ cho người lao động</li></ol><p>Tập đoàn, tổng công ty có nhiều cơ sở được tổ chức mô hình ở cấp tập đoàn và phân cấp cho cơ sở thành viên.</p></div></details>
+        <details class="faq"><summary>Nghị định 30/2026 thay đổi những gì?<span class="ref">NĐ 30/2026</span></summary><div class="fb"><p>Ban hành và có hiệu lực ngày <b>21/01/2026</b>, gồm 8 chương 29 điều, <b>thay thế Nghị định 21/2011</b>. Các điểm khách cần biết:</p><ul><li>Ngưỡng cơ sở trọng điểm giữ nguyên 1.000 / 500 TOE, làm rõ năng lượng được tính (Điều 3); UBND tỉnh ban hành danh sách trước 31/3 hằng năm</li><li>Tổ chức kiểm toán năng lượng phải đáp ứng điều kiện (Điều 6) và được Bộ Công Thương công bố (Điều 7)</li><li>Chứng chỉ quản lý năng lượng cũ còn giá trị đến hết 31/12/2030</li><li>Dán nhãn năng lượng mở rộng sang phương tiện giao thông và vật liệu xây dựng</li><li>Bổ sung ưu đãi, nguồn vốn của Quỹ thúc đẩy sử dụng năng lượng tiết kiệm và hiệu quả cho dự án tiết kiệm năng lượng, mô hình ESCO</li></ul></div></details>
+        <details class="faq"><summary>Tổ chức kiểm toán năng lượng cần điều kiện gì?<span class="ref">NĐ 30, Điều 6–7</span></summary><div class="fb"><ul><li>Ít nhất <b>3 kiểm toán viên năng lượng</b> có hợp đồng lao động từ 12 tháng trở lên</li><li>Người quản lý kỹ thuật: cử nhân ngành năng lượng hoặc kỹ thuật liên quan, từ 5 năm kinh nghiệm, có chứng chỉ kiểm toán viên</li><li>Người phụ trách kiểm soát chất lượng: cử nhân, từ 3 năm kinh nghiệm kiểm toán năng lượng, có chứng chỉ kiểm toán viên</li><li>Thiết bị đo (sở hữu hoặc thuê dài hạn) và quy trình đo cho điện, nhiệt, hơi, khí nén, chiếu sáng; quy trình bảo dưỡng, bảo đảm độ chính xác</li><li>Đào tạo, đánh giá tay nghề kiểm toán viên hằng năm</li></ul><p>Tổ chức đạt điều kiện được Cục Đổi mới sáng tạo, Chuyển đổi xanh và Khuyến công công bố trên cổng Bộ Công Thương. Khách có thể hỏi: chuẩn bị sẵn văn bản công bố của AHP để gửi. <span class="note">Nguồn: tóm tắt của VNCE và Bộ Công Thương; bản gốc là bản scan.</span></p></div></details>
+        <details class="faq"><summary>ISO 50001 có bắt buộc không?</summary><div class="fb"><p>Không. Cái bắt buộc là <b>mô hình quản lý năng lượng</b> (đã có từ Luật 50/2010, Điều 33; Thông tư 64 quy định nội dung và việc báo cáo). Mẫu báo cáo có ba lựa chọn: chưa áp dụng, đã áp dụng mô hình, đã áp dụng theo TCVN ISO 50001. ISO 50001 là một cách đáp ứng, không phải yêu cầu.</p></div></details>
+        <details class="faq"><summary>Báo cáo kiểm toán làm theo Thông tư 25 có còn giá trị?<span class="ref">Điều 12</span></summary><div class="fb"><p>Có. Báo cáo phát hành trước 20/11/2026 có giá trị 3 năm kể từ ngày ban hành. Khách cần biết hạn này để lên lịch kỳ tiếp theo.</p></div></details>
+        <details class="faq"><summary>Nộp báo cáo ở đâu?<span class="ref">Điều 4, 8</span></summary><div class="fb"><p>Trên hệ thống cơ sở dữ liệu sử dụng năng lượng quốc gia dataenergy.vn, gửi Ủy ban nhân dân cấp tỉnh. Báo cáo kiểm toán chưa đạt chất lượng sẽ được UBND tỉnh hướng dẫn hoàn thiện, bổ sung; cơ sở và tổ chức kiểm toán cùng chịu trách nhiệm về nội dung. Trước đây (Nghị định 21/2011) báo cáo kiểm toán gửi Sở Công Thương.</p></div></details>
+        <details class="faq"><summary>Kiểm toán năng lượng gồm những bước nào?<span class="ref">Phụ lục III</span></summary><div class="fb"><ol><li>Lập kế hoạch kiểm toán</li><li>Khảo sát, thu thập dữ liệu</li><li>Đo kiểm và đánh giá hiện trường</li><li>Phân tích: sơ đồ và cân bằng năng lượng, giải pháp quản lý, giải pháp kỹ thuật</li><li>Lập báo cáo kiểm toán (7 chương)</li><li>Nghiệm thu báo cáo</li></ol><p>Giải pháp chia 3 nhóm: không cần chi phí đầu tư, chi phí thấp, chi phí cao. Báo cáo phải có mức sử dụng năng lượng (SEC), so sánh với định mức ngành nếu có, và thời gian hoàn vốn từng giải pháp.</p></div></details>
+        <details class="faq"><summary>Chứng chỉ quản lý năng lượng cũ còn dùng được không?</summary><div class="fb"><p>Có, đến hết <b>31/12/2030</b>: chứng chỉ quản lý năng lượng cấp trước ngày Nghị định 30/2026 có hiệu lực (21/01/2026) còn giá trị đến hết ngày đó. Chứng chỉ mới cấp theo <b>Thông tư 53/2025/TT-BCT</b> (hiệu lực 01/01/2026, thay Thông tư 39/2011). Đây là lý do để gợi ý khách cho người quản lý năng lượng học lại trước 2031.</p></div></details>
+        <details class="faq"><summary>Cơ quan nhà nước có phải báo cáo không?<span class="ref">Điều 1, 4</span></summary><div class="fb"><p>Có, nếu dùng ngân sách nhà nước và tiêu thụ điện từ 100.000 kWh/năm trở lên: lập kế hoạch và báo cáo tình hình sử dụng năng lượng hằng năm (Mẫu 1.8).</p></div></details>
+      </div>
+      <div class="box"><h3>Văn bản nên dẫn khi nói với khách</h3><div class="laws">
+        <div class="lw"><span class="tag ok">Hiện hành</span><span>Luật Sử dụng năng lượng tiết kiệm và hiệu quả 50/2010/QH12, sửa đổi bởi Luật 77/2025/QH15 (hiệu lực 01/01/2026)</span></div>
+        <div class="lw"><span class="tag ok">Hiện hành</span><span>Nghị định 30/2026/NĐ-CP ngày 21/01/2026, hiệu lực cùng ngày, quy định chi tiết Luật, thay Nghị định 21/2011</span></div>
+        <div class="lw"><span class="tag ok">Hiện hành</span><span>Thông tư 64/2026/TT-BCT ngày 30/9/2026, hiệu lực 20/11/2026</span></div>
+        <div class="lw"><span class="tag ok">Hiện hành</span><span>Thông tư 53/2025/TT-BCT, hiệu lực 01/01/2026: đào tạo, cấp chứng chỉ quản lý năng lượng và kiểm toán viên năng lượng</span></div>
+        <div class="lw"><span class="tag old">Hết hiệu lực</span><span>Nghị định 21/2011/NĐ-CP (thay bởi Nghị định 30/2026) và Thông tư 39/2011/TT-BCT (thay bởi Thông tư 53/2025)</span></div>
+        <div class="lw"><span class="tag old">Hết hiệu lực</span><span>Thông tư 25/2020/TT-BCT, đã bị Thông tư 64/2026 thay thế (Điều 12). Tài liệu cũ trên Drive còn dẫn các văn bản hết hiệu lực này: không gửi cho khách.</span></div>
+      </div></div>
+    </div>
+
+    <div class="hs" id="h-docs">
+      <div class="secH"><h2>Tài liệu dùng cho tư vấn</h2><span class="note">File trên Drive AHP; cần quyền xem của công ty</span></div>
+      <div class="docs">
+        <div class="doc"><div class="row"><span class="tag ok">Gửi khách</span></div><a href="https://drive.google.com/file/d/11KJOuRfd0nbcqdn1Q6sZ35NySKN_3QNG/view" target="_blank" rel="noopener">Hồ sơ công ty AHP Group (tiếng Việt)</a><p>Bản 12/2025, 43 MB: gửi qua email hoặc link, quá nặng cho Zalo.</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Gửi khách</span></div><a href="https://drive.google.com/file/d/1Epzyd5pQZX-Gb87J5vNrbKF5EibTRfke/view" target="_blank" rel="noopener">Hồ sơ kiểm toán năng lượng AHP (bản nén)</a><p>Bản 2022, 2,5 MB, hợp gửi Zalo sau cuộc gọi đầu.</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Gửi khách</span></div><a href="https://drive.google.com/file/d/1fpMfav4yFUwFOv-1EoA3-1SqNNP9G1gw/view" target="_blank" rel="noopener">Sổ tay lợi ích tiết kiệm năng lượng</a><p>Tài liệu nhẹ để chăm sóc định kỳ.</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Gửi khách</span></div><a href="https://drive.google.com/file/d/18ZiepgwKWVJThFnCiJ-JkvYSureJT3If/view" target="_blank" rel="noopener">Sổ tay tài chính xanh</a><p>Cho khách quan tâm vay vốn đầu tư giải pháp tiết kiệm.</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Gửi khách</span></div><a href="https://drive.google.com/file/d/1_AVvYCmjLyMb1joFxjKFdliCbyMn9acg/view" target="_blank" rel="noopener">Hồ sơ năng lực kiểm kê khí nhà kính</a><p>Bản 11/2023, dùng khi bán chéo kiểm kê KNK.</p></div>
+        <div class="doc"><div class="row"><span class="tag upd">Cần cập nhật</span></div><a href="https://drive.google.com/file/d/1Pqa_j5DVraDXuvBjbG_NMQqQSlzEwFYF/view" target="_blank" rel="noopener">Phiếu khảo sát năng lượng AHP</a><p>Sửa năm 2022, người liên hệ và địa chỉ cũ trước khi gửi.</p></div>
+        <div class="doc"><div class="row"><span class="tag upd">Cần cập nhật</span></div><a href="https://drive.google.com/file/d/1CaK1KisGqflXU6V2tbiIOkOMTdoDDhy-/view" target="_blank" rel="noopener">Mẫu báo giá kiểm toán năng lượng</a><p>Mẫu 2021: phải duyệt lại đơn giá và căn cứ pháp lý.</p></div>
+        <div class="doc"><div class="row"><span class="tag upd">Cần cập nhật</span></div><a href="https://docs.google.com/document/d/135ilSrR69BVXP67XKJJULT4NJxbYl_KD3ggkZZLPXrQ/edit" target="_blank" rel="noopener">Bài “KTNL – Yêu cầu bắt buộc”</a><p>Viết năm 2021, dẫn Nghị định 21/2011 và danh sách trọng điểm năm 2020; dùng nội dung tab này thay thế.</p></div>
+        <div class="doc"><div class="row"><span class="tag upd">Nội bộ</span></div><a href="https://docs.google.com/spreadsheets/d/1M1q4Yr7g1grWnP9eQmVh2VytFfewMwMew0WlE_88_kk/edit" target="_blank" rel="noopener">Bảng Nền tảng pháp lý</a><p>Cần sửa: ghi Thông tư 25/2020 và 39/2011 “còn hiệu lực”, ghi Nghị định 30/2026 hiệu lực 10/03/2026 (đúng là 21/01/2026).</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Nội bộ</span></div><a href="https://drive.google.com/file/d/10d2U49OiuB4wQzXZvtyyHmA5Ii0Cu5LW/view" target="_blank" rel="noopener">Slide: Thị trường TKNL và mô hình ESCO</a><p>Hội thảo 11/2025, kèm slide lợi ích kinh tế và kinh nghiệm giải pháp.</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Nội bộ</span></div><a href="https://docs.google.com/spreadsheets/d/1YkEwytG5lvAgfD66Rdq_G_HszYTSjdp8TM7Y0br9M7Y/edit" target="_blank" rel="noopener">Danh sách cơ sở trọng điểm 2022 (kèm lịch sử gọi)</a><p>Tra trước khi gọi để biết khách từng nói gì.</p></div>
+        <div class="doc"><div class="row"><span class="tag ok">Nội bộ</span></div><a href="https://docs.google.com/spreadsheets/d/1DUA-VFfoUtHThXePheu0UYLFRIeeSKo4TGfFgckRnA0/edit" target="_blank" rel="noopener">Quy trình sale KTNL (gốc)</a><p>Bản 2022, đã được đưa vào kịch bản ở trên.</p></div>
+      </div>
+    </div>
+  </section>
+</div></main>
+
+<dialog id="dlg"><form id="frm" method="dialog" novalidate>
+  <div class="dh"><div><h2 id="dTitle">Khách hàng</h2><p id="dSub"></p></div><button class="x" type="button" id="dClose" aria-label="Đóng">×</button></div>
+  <div class="dtop">
+    <div class="prog" id="progBox"></div>
+    <div class="dtabs" role="tablist" aria-label="Hồ sơ khách hàng">
+      <button type="button" role="tab" data-dt="log" id="dt-log" aria-selected="true">Ghi nhận liên hệ</button>
+      <button type="button" role="tab" data-dt="info" id="dt-info" aria-selected="false">Thông tin doanh nghiệp</button>
+      <button type="button" role="tab" data-dt="hist" id="dt-hist" aria-selected="false">Lịch sử liên hệ <b id="histN"></b></button>
+    </div>
+  </div>
+  <div class="dbody">
+    <section class="dp" id="dp-log" role="tabpanel" aria-labelledby="dt-log">
+      <div class="recent" id="recent"></div>
+      <fieldset id="callBox"><legend>Lượt liên hệ hôm nay</legend>
+        <div class="g2">
+          <label class="chk full"><input type="checkbox" id="lOn"> Lưu lượt liên hệ này vào lịch sử</label>
+          <label>Ngày<input id="lDate" type="date"></label>
+          <label>Kênh<select id="lCh"><option>Gọi điện</option><option>Zalo</option><option>Email</option><option>Gặp trực tiếp</option><option>Hội thảo</option></select></label>
+          <label>Kết quả<select id="lRes"><option>Đã trao đổi</option><option>Không nghe máy</option><option>Hẹn gọi lại</option><option>Đã gửi tài liệu</option><option>Đã gửi báo giá</option><option>Từ chối / không nhu cầu</option><option>Xin được đầu mối mới</option></select></label>
+          <label>Người tư vấn thực hiện<select id="lBy"></select></label>
+          <label class="full">Nội dung trao đổi<textarea id="lNote" placeholder="Khách nói gì, thông tin mới, cam kết hai bên"></textarea></label>
+        </div>
+      </fieldset>
+      <fieldset id="nextBox"><legend>Trạng thái và bước tiếp theo</legend>
+        <div class="g2">
+          <label>Giai đoạn<select id="eStatus"></select></label>
+          <label>Mức độ tiềm năng<select id="eTemp"><option value="">Chưa đánh giá</option><option>Hot</option><option>Warm</option><option>Cold</option></select></label>
+          <label class="full">Việc tiếp theo<input id="eNext" placeholder="Ví dụ: gọi lại hỏi kết quả báo giá"></label>
+          <label>Hẹn ngày<input id="eNextDate" type="date"></label>
+          <label>Người tư vấn phụ trách<select id="eOwner"></select></label>
+          <div class="row full" id="qd" style="gap:6px"><span class="note">Hẹn nhanh:</span><button class="btn" type="button" data-d="1">Mai</button><button class="btn" type="button" data-d="3">+3 ngày</button><button class="btn" type="button" data-d="7">+1 tuần</button><button class="btn" type="button" data-d="14">+2 tuần</button><button class="btn" type="button" data-d="-1">Xóa hẹn</button></div>
+          <p class="note full" id="schedHint" style="margin:0"></p>
+        </div>
+      </fieldset>
+    </section>
+    <section class="dp" id="dp-info" role="tabpanel" aria-labelledby="dt-info" hidden>
+      <fieldset><legend>Doanh nghiệp</legend>
+        <div class="g2">
+          <label class="full">Tên doanh nghiệp<input id="eName" autocomplete="off"></label>
+          <label>Tỉnh/thành phố<select id="eProv"></select><span class="note" id="provOldNote"></span></label>
+          <label>Ngành<select id="eSector"></select></label>
+          <label class="full">Sản phẩm / ngành chi tiết<input id="eSectorDetail" placeholder="Ví dụ: sản xuất clinker, linh kiện điện tử"></label>
+          <label>Nguồn<input id="eSrc" list="srcs"></label>
+          <label>Nhu cầu<input id="eNeed"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Đầu mối liên hệ</legend>
+        <div class="g2">
+          <label>Người liên hệ<input id="eContact"></label>
+          <label>Chức vụ / phòng<input id="eRole"></label>
+          <label>Số điện thoại<input id="ePhone" inputmode="tel"></label>
+          <label>Email<input id="eEmail" type="text" inputmode="email"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Đặc điểm sản xuất và năng lượng</legend>
+        <div class="g2">
+          <label class="full">Quy trình sản xuất đặc trưng<textarea id="eProcess" rows="4" placeholder="Ví dụ: nghiền liệu → lò nung clinker → nghiền xi măng → đóng bao"></textarea></label>
+          <label class="full">Các SEU chính (hệ thống sử dụng năng lượng trọng điểm)<textarea id="eSeu" rows="4" placeholder="Ví dụ: lò nung (than, ~60% năng lượng); máy nghiền xi măng (điện); hệ thống khí nén; quạt hút lò"></textarea></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Ghi chú chung</legend>
+        <textarea id="eNote" aria-label="Ghi chú chung" placeholder="Đặc điểm doanh nghiệp, lưu ý khi làm việc"></textarea>
+      </fieldset>
+    </section>
+    <section class="dp" id="dp-hist" role="tabpanel" aria-labelledby="dt-hist" hidden>
+      <div class="chips" id="hFilter" role="group" aria-label="Lọc lịch sử"></div>
+      <div id="hist" class="tl"></div>
+    </section>
+  </div>
+  <div class="dfoot"><span class="note" id="saveMsg"></span><button class="btn" type="button" id="cancelBtn">Đóng</button><button class="btn pri" type="submit" id="saveBtn">Lưu</button></div>
+</form></dialog>
+<dialog id="tdlg"><form id="tfrm" method="dialog">
+  <div class="dh"><div><h2 id="tTitle">Thêm người tư vấn</h2><p>Thành viên nhóm tư vấn</p></div><button class="x" type="button" id="tClose" aria-label="Đóng">×</button></div>
+  <div class="db"><div class="g2">
+    <label class="full">Họ tên<input id="tName" required autocomplete="off"></label>
+    <label>Vai trò<select id="tRole"><option>Tư vấn viên</option><option>Telesale</option><option>Chuyên gia kỹ thuật</option><option>Trưởng nhóm</option><option>Thực tập sinh</option></select></label>
+    <label>Số điện thoại<input id="tPhone" inputmode="tel"></label>
+    <label>Email<input id="tEmail" inputmode="email"></label>
+    <label>Tình trạng<select id="tActive"><option value="1">Đang hoạt động</option><option value="0">Ngừng hoạt động</option></select></label>
+    <label class="full">Lĩnh vực phụ trách / ghi chú<input id="tNote" placeholder="Ví dụ: ngành xi măng, khu vực Bắc Ninh"></label>
+  </div>
+  <div class="row"><button class="btn pri" type="submit" id="tSave">Lưu</button><button class="btn" type="button" id="tCancel">Hủy</button><span class="note" id="tMsg"></span></div>
+  </div>
+</form></dialog>
+<div id="auth" class="auth" hidden><form id="aForm" class="authBox" novalidate>
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABfCAYAAAAXtMJAAAAlLUlEQVR42t2dd5hdZZ3HP+97yq3TWzLpvRICAQIiJQLSwQKhi8KyKNZdXdkVWYjoqqwd1AVFBIVHqghKBBGCEEICCZAQShJC2mSSTJ+59ZT33T/OvXdKpmdmdPc8T8ozc8s5v/L99d8r+DteWmsJSCGE1/Xnz910k3ny1VfXeOXlh5mx8DwwpgOTgXFAJVACRAAr9xYPSAFtQBNQD+wC3gfeTu3Zs2nd5ZfvW/b8816P7zcBJYRQfy8aiL8D0QUgcw+uCz/fu3cKFRUnYdtLgWOA2UBR4R7Taajfi9vYgNfagpdIoDIZ8H2EEAjbxoxGsUpKMSsrYXwtlJaBUhopO4CtwDpgHa2tq0RZ2Y6B7un/FQNyD2l0lXbd1jaLSOR8LOss4DggDMD+faRf30D63XfIvrdNuTt3aNXSjHIcoT1X4Png+0IrBeTpJTRSIgxDY1kI09SyqEiEpk6TkVlziC88DHPpcVBWDpABXgaezDY2Ph6uqnq3h1b4Y8UIMVYSL4TwAfSWLSEmTjyfSORy4MNACNch/cLzJNatVZkNryq3bo/U6ZTQjiuEZSEsC2EYIARIGfwrxEE3r7WGLn+076M9F+04Gim1jMaUNW2GLDrhRFl6+pkwfSZAFvgLcN8Odjw2TUzLjCUjxCgT3ygQfufOMsaP/wSWdQ2wACC96q+0/eVpP/vKWrymBqldV8hQGGFZYBgIITqJGnzg0B5NEDAq/zm+j3ZdlONoGYspe+48Ss79iFF05lkQjgK87fruL1OJ1K9LS0ubez7D/xkG5IyrFkJoXVcXparqWizrC8BUGhtofuQhlfjzn7S7c4fE94WIRBCmhZACrdQQCT3IS8qAEb6PdrKorIO2TCLjJ+iaK/9ZWRdeIDTIHEF2ur57W0tTyx01NTWJnBaL0TDWYjSl3kullhuRyI3AQr1rJ42/+bWffOYp4Tc1SREOIULhAE5Gi+hCIKRE+z4qnQbfx6ioxF64kPgHTqB46QmkJ1by8v43eXnPena11amltUfoj8073Sg24wBvOb5zS8gM/W60tEGMMNYjhNC6vX0+RUW3AmfT2EjDnT/1O1b+Ser2NiGjMbCs0SN6jvBIic5m0Zk0Ml5EaNFi4qecSvi447EnTMIH/rxnNSvf+Qt72upBgGVYZD2HinCpPnvGyerjc88yBKBQKz3Huz4UCm3q+pz/MAzoJvXp9HVGOPxNoKzl7l+o1t/eg2pskDIWB9McG8JnMuhsBmviJGKnfJj46WdhL1hYeNjX97/FbzY+zNa2XYTMELZhF4y4FAJXeaS9DFNLJqnL5p/H0trFEmhzfffrtmnfPpLaIEaA+KYQwuvYt68mXlNzO3BB9rX1NHz/235m4yZDRqMI2x47ic9msGfMovijHyd+5jkYFZXo3IP6nst9bz/B4+89g9YQNkNordHoHkQRSCFIe1lAc+KkY/xPHb7cKLZi+Er93pDyOiHEvvyz/90YkJcCp63tWKu4+B5gdtNtP/TbfnuPxPOEiMVGl/A544rvo5JJrMlTKLn4UorO+xiyqAgA5XtIw6Q128Ztr97LK/s2ErdigekZ4L6kEGgg6aSojdfoaw6/WB05boEBbHVxP2kL+6VD1QRxqL69TqUuIhL5Bfv3FdV9/Xo/s3aNIYuKA8KoUYzw81KfSCCiUYovWE7J5Z/ErKwKfu/7KCGQUrIv2cCta+/gvdZdFFkxfD20+zKEJOM7CODjc87wLp53rgkkfd//Z9M079daG8ONosWhEN/LZP7FCIV+kHl1Hftu+KrvH9gfEH8spF4pVCJBZOlxVHzpy4TmLywQHilROQmuTx7gWy/9jLqOfcSsKL4enrDKXCyRcNMcX7tEffaoK2TciuL67r/Zpv294TJBDBd2tOPciGV9o+Pxx1TDt1aAVlKEwwEBRvMyDHQ6jTBNSq++ltJPXY0wcsY9FyFrrRFC0JxuZcXqn7CrYy8xMzJkye+dEZKEm2Rm6TT15aOvpraoWnrK+4ZlWDcNB47EMIn/n1jWitZ77/abfvjfUkYiAsMYXcjJEV91tGNNnkrVjSuIHHVMkArSKtAKCAyqhqzvcMtLt7O5cQtxKzZsye8dkgySborqaIW+fum1anrZZMNR3i0hw/rPoTJBDtHb8bXjfBnLWtHyq1/4jT/4rpSxmBh1vM8Tv62VyDHHUXvn3QHxfT8QISm75YOEEPzyjQfY1PAucTs6osQH8LVPzIrQmG4Rt7x0u9zS9L5vS/NGx3OuF0L4uTzSyDEg727pbPZyLOt7bffd6zf95PvSiBeLoedohk/8onPOZ9yPf4ZZMy4gvmF0e5nSCikkK7c/z9M7XqTIjuGPkmD4WhE2Q3S4SfFfa34mtzXv9C3D+k7Wy35SCOENlglykLDjOe3tH8S270z++UnV8L3vSCMWF6BHn/gyIH7JhRdTdct3kOFwoG19EH9H2x5+u/kxImY4SMCNqOPVPQOrtCJk2CTcpPj2yz+Tu9vrlW3YP085qZNyTDAOiQG5pJrSDQ21VlHR/e7mTZH9N38dIxwRCDEGkm+i2lsp/vhFVN5wMyL/nbL7betcqOUpn7s2PkjKTWNK46AA61AMr0CQdjN4PQy5ymlCa7Zd3Lr2f2h1OsIRK3J/Uyo1CVA5Gg6dAfkMIEIIKit/RUfHpL1f+ZKP70lMY2yI39ZK/MNnUnXDTd39/4PuNXATn97xNzYeeIeYFUGNiMcTPH7KTZPxshxRs4AJ8Ro85dNVF3ytiJgRdnfskz9cd5cP1JaGQr96KKCvyOePhqoBQRFF638DTt93w1c9r77OEJHI6BtcKdHJDsKLj6Dq5m91wk2vxNcIAc3pNh559ynCZuiQiR+kIiQZzyHjZVlUPZdvnvivHDfhCPYnG3vVLl/7xK0oG/ZvNu7a+KAnpTz1Y77/7zmPyBgSAwruZiKxGLi54/7f+InnnjFkccno+/lCoF0Xo7yC6m98G5lPZ4jehUjnCPaHbU/TkGrGktYhAY8UEl/7JNwUM0on82/HXMOKD34JKSR3vv47PB3UoPsyzEV2nCe2/tVYU/+abxjGjUkneVR/9sDsK62sb7rJJBa7nT27ww23/9g3iorFqEt+Xsodh4rrb8CaMrVXb6er9Esh2Js4wLM7XyZqhYftcooc2ibdNKWhIi6Zfx5nTj+JkGFT17GPb7/8cwAsaQ6gYRrbtMUdG+5n3ukzQ6VW0W0PvvngSYCvtRY9I2WzL+jRWv8zcHz9d77pk04ZFBWNSZSr2lopvvBi4qee3i/xO6UfVm5fRVu2gyI7Niz4CaRekXHSLJ1wOFcu/Di18Ro0kPLS3LbhXtqdBFFzYNuitcaWJi2ZduOO9ff71y+99tgLF1x4jRDipzkt8PuEoJz0K11XVwncnH72GZ184Xkh4vGxgZ5sBmvyFMo/84VevZ3epL8x3cKLe9YTMUPoYRI/62eRCK5atJz/OPY6auM1uMpDAA+8/Sc2N24lZkYHzVxfK+J2hJf2rBfr9r+hgRvrO+qre/OKZC/Sr6mt/RdgfMPtP1LStiVjcQmJzjqUXfMZjIqKIL0gRD/SH2jyC7tfoSndjCXNIWO/ISVJN8W4aBU3Hv95zpt1ChqNr3wsabJh/5v8cduzQUA3RGjTGizDkr9+4xEF1IyLj/tKDn5Erwwo+Py7dk0APpP8/cM6u22LHDOvJ5UkcuRRxM8+N/g+aQwouZ7yeHHPq9jSGjC331uKucNJcnjVPG458V+ZVzGjIOFSSBJOil9veiTI7w0ja6/RhA2b3e318g/vPaOBa+tSzZN7aoHsHugJzaRJ1wFlTfferYxQWKDGoD9JB3+VXnlVkNkc4MoT6q2mbexsr8M27CEFXTJH/JMmHsPXPnAdZeGSQiSdzyX9YetfeL9tD2Fj+G6t0oqIGRZ/ePdp5aOLayNln+upBTKP/UIIX+/cWQZcnX56Jc72bUKEwwEUjLb0p1OEjlhC9IMnDoj9XZO4r9S/geO7SCGGTPzTpn6QLx59FSHDztkTicr9u7tjL09uX3XIKWwNWIZJQ7pF/HH7XzXwybr2usqckyO6akCg75MnXwzUND1wv5KGOUbYL9DKp+SjFzCYlLbORaiucnnjwDuEDHvQ8GMIg4SbZNnkY7nuyMsxukh81+uRd58i4SYxpDESDQuEjZBcuXWVAqpqi2ov6UpzWTDcwf+vVNu3aWfjG3pMsF8IdCaDPXUa0ROXDUr6857OtpZdfUalfWF+wk1xZM1CPnvkFYUKV574AQQJtrXsYE3dhkG5nIO1BbZhUZc4wLrGjRr4xIP6wYI7KnNRr3aTySXAMa2PPYrKZoz+/O8RhZ9slsgJJwdFdNW/50OXVty3m7aR8jIYwhhUTifjO0wsGseXjvoUtmGhNb1GtH967zkynoMUckSNnCmEsfKdVQBLPsJHjhFCaK21IfOAakWjH0drkXjheb+Q8h3tSylEKET8lNP6zPX0JskAW5vfxxQDS38Q2GgsafL5JZ+gJFSE0qob8fPYv6djH+vqNxKxQiMi/V0/P2yGeatxq9+uU8LC+njB+RZCePqmm0zgLPXWm7i7d0lhh8Ygzx80UNkzZhKaM29QDMjfUcZz2NFWhynNAXP+QkhSbprlc89mTvn0grfT2yc/v2stHU4CU4y89kshSXlpuXrPqwBnPvjmg7YQwpMAzhe/OB9Y2LbqOXQ2Kwb2QkYI/z2H8KLFFIr5AzEgR+z65AHanQSGlP1qQNBclWFB1WzOnXlKQdJ7YrQUkrSb4eW9r2MbNorRED6NIU25budrAPMuXHDhwoIRNsrKlgEiteFVX1qWGHXpz4WKQhhBbXeQ8JOX1PrEftJepgBH/THMFAaXzT8fUxpddOhgpm5u3EpdYl/OPoz88ysdBGZbW3b4LkoAyzoZAEtJp8lu3YIIjQH8CAG+jywuxp47b2jxGnAg2YTju4h+yhmBymdYOuEIFlTO6lX6u17r6t/A71FoGXnUlXS4KbYldwAcG3hBTz4ZApb4m95Ap5JBe8kYMEA7DtakyZhV1YPWgDxxGtMtgQ/fD1RorQkZNufN/FC/LmIeft5u2oY1StLfGfUKfOWLjXvfBjjy8Vcfj8rs4sXTgcnJzW+isxkhxgr/XQezdmKA/4NwP7vyqCXT3q8056X/sOq5zCqbBuheo+U8sXe076E+cQBbWiNWR+5Lg01piO3NuwAmn7vk3GkyVFFxGBBOv7cNIeXYTKYFTjjW5MlDGj3Ka0C7k8i5kbrfxz1x4tG5KLP/z3+rYStuP5WuEZyhwJKm2N1Wr32UCRwmse05AO6unb6wbMbEAOfSz9aESUPuz9Nak3bThc7l3pjkKpeqSDmLq+cXvKH+GLqtddeYPLJGYwiDlkyrclEAcyQwDa3x6uuCAYoxYoCQAqO6esgdkgqFo9zgPbr33h3H95hTMZ3iUByN7tWwanSu4yHD3sS+XD1BjwH6BvfX5DYDTJfARJqbUKnU2OB/FwgyysuH9VZfqT5ZFkS+PvMrZhbcv/5cqpZMGwdSuYKOHhsG+NoXBzoaASZKoEbv34/2vLFptsrHAHYIEY4Ma6ChP6j2tSJqRZhSMrFf3cpL+/5kQ+DSCjFGk/ECpZRoTrcB1EigzGlpAt8bZDA0AjGA1sHwtWkOS4LMfPlR9PJwuSap2nh14fX9XfXJhiA3hBiz1QQKTSKTBCiXQJHf3j6oVMCID1kM4/uEEISNUO9wIQINKLZjFIeKuhnavoK6xnTziCbeBsMCrbVIuxmAIgmE/VQKfCXGhAF5wvn+sDKuAkHMjuSMa2/4rygNFw+YpshfrZn2MTG+PUHA9T2AsASkzmZHv/TYQ/pVNot2nSG7cQAldlFOakVv0kXMinST8r6iUoCUlxnh3P/g3en8ZIOPYfQiT6MsAp6L39IynJumPFKKr3v3hDQaW1o9gKZ3KAPIeNkxw/+uIGAEHqeSQNaIRhFS6jELwnLE9PbVD0io3nC7KlrR71sGcqd1l4ZaV3mDiKpHNhwTgvxweEYCCaO4hDFJwvWohnm7dw+F/gU5HRet7LdqpQa0LboQI+QzoGNHfhBIHbMjAAkJNNtl5WMaBeddUWfn9iHUAjphY0JxDdFcy0hP+BAIsr7Trwd0sC6MKQAhhaAkUgTQLIH9sqYGYVpjB0FaIywbb/dudCYTmKJBfHeeoBXhMqqiFfjK72GHdWGgYvBzAKJXj2pU8V8YujxaCrBfAnuorkZGwnqwaeERKcbbNs6uHZ12YJDMz7eSzCqfiqPcblKuc6no1mz7AA1VotAnZEpzjOVfY0pD18SrAPZI4H2ExBxXi/a8sQvGDAOVSJB5c+OQGJCv184um3ZwS4rOD1KnSDjJbq5rT/LrHKTZhcausXnuoEPCplwWA2yXvuNsQWusKVOkdt2xY0CwLYP02peHZAfy/vuCypkUh+K5ea2uFS5B1styINXUL1/zDV7DbWsfbiLOUx7Vscq8m/auNDo6NiJENjJjltC+r8fMJ1YKEQ6TeX0Dflvb4O1Arg5QFa1gRukUHN/plu8JptjT7E3s79fQ5n8at2NjFgnnahV6UnGtALyEk9gkWbduO7ArtnAhIhzSWvljZ4htG3fPbtKvri0wZbBdxwBHjV94UEScT0fsbKsb1GeVhUr6Le6PdCJOK82MiikAu55rfG67FGedlQXWG4sWI6IxjfLHFoa0JvnnJ4cFQ0eNW0RpuCTny3fCkCVNtjS/X6gP9xdTVEXLchUzPSb4b5mWWjR+HsCG8yacl8rf3ctEooRnztY6mx15BvT1eb5CRqOk167BeX/7oHcMCSFQaKqjFSyqmhukE3KE1hpMabK7o579ycY+DXH+qo5V5uYCRl/6fe1TGipmUmgcwNpCX5DT0rIK0JElR5nKcfVIM0C7Xh/4rsE08dta6fj9w8PKqi6bcixGlw7pwM0zact2sLlxa59Vsbytq4qUE7HCo24HhJBkvCxzy2cYAnDg2QIDNj30728Bm0uWfQgRCukRbcxVivBhi4JlrL0xQQVa0PHkH/Hq6xlsVS4PLYuq5jKrfCpZzzmo+PLqvk19F+VzPyoOxamKlHfJCY0iBKHVMVMWA7z9PytXbs63p5tHXXunCzwp5y3EmjxFaWeEYEhKVCpJ9AMfJH7Wuaj29oPHTrUGy8Zv2E/b/fcUFi4N1hib0uCMaSd262oLmrJCbG7cwoFkUy7Xow+unqGJmGGqY5W4PYK6kb585VNkxdTScYsBVn7xrLOyWmtTFqxPW9sjCKHjJ5xsqnx6YCSQT4PXcIDyT38Wc+JEdLaXz1YKGS+i47FHcbZtDbKZg7QFGs0HJixhRtlkMp5TILYpDVoy7bxUt75bKru39Pbk4lrQo9iSKCQZP8vCqtlGRNik3fQj+VvID2WLh665Zj3wSulHPqZlOOKP2FywIXF3vo8sKaXiq18Dz+sjQWLgJxI03/7DzgXcg/CrtQ4mUM6fdRq+7oSR/GTK87vX5ebIZJ+e0JyyqcgBOq0PNQGhtPY/PPtEgPVrV69dl5/JLsyILX/oIR+4R06bLsKLj0Cn0yOgBRphmPgtLahkkviHTqP0yqtRra0HQ5HvI+Nxks+vouOJxxjsCjSRm/M6fsJRLKyaQ9pLF8aPQobF+227eXnva93ih56GeErJBHI7QUcl+HJ8j9p4NUdVLBTAb5YtW+blVvkX5lV9gLbdu38H7C+/6FLp+74eqWDL21eP39gAWlN23ReInXIaqq01SIH3fH0oRPNPfoC7a2cuOlYDBzdoDCm5ZN65GMLspjyGMPjje8/1bmRzEFYeKWNySS2O7wxp4nKwK28yXkZ/eMaJEmis76i/v2CT815Qfl6pdPLkZuDu8CkfFqGZs5TOZOBQ6qV5aGltwdmxPdgobxhU3XQLofkLUYmO7pqQY5jf1ETDf61Au25uKZ8eEGOVViyonMWpU48n4aYwcmOnYTPElqbt/G33ukLbSs/xJUNIZpVP66POfGiXqzzKw6Xq3JmnCODXtcW1Dbm5PNVzUFtrrQVNTT8F2iqvvEr62awuLHQ/RE3IvPpKUDT3PYyycmq+832scbXoVKo7E3wfUVREes1qmm/70ZCCM43m4nnnMCFeQzYnzRqNZZj8fstTJN30QR5R/ukWV8/L9RvpkR1LcjP6zJknSwujoyXdcnsO+/VBk/I5jkhRWbkH+Hn0vI+K8Ny5SqdSh2wLhGGSeX0D2nURpgW+jzVlKjXf/wlGWVlgb3owQRaX0Pqbu2l/5MHgdwM4BSLncZWEivjUogvxtcopTzAnsLu9nke3/LnzMIceVbYZpVMYF6vE9UfGHRU56a+MlqkL5p4tgDvKo+U7c/s4VF/LOgIt2Lv3+8C+ys9+UWrXVSOR9cxu3YLz7jtdUtGK0Nx5jPvRTzFKS9Hp1EFwJCMRGm/9L5Krnh0cE0QAMceMX8Q5Mz5EwklhCKPQrvinbc+xpfn9wkqCrt10MSvC/MpZI9amGAx+pNVFC86RJqIhQeK/e0r/QQwoaMGECY34/jciJ31IxE5aplVHB4c0NywNdDpF4pmnuix5C5ZuhxYcxrgf/xyjshqdTHZ+T85+CClpuPF6UmvXDIEJmksXnMeCypkk3RRSyMJa+rs2PkDWdwLt6AE3x4w/PFfk0SMwEZlhTsUMfcaUEwVwS5EoOtBT+vtaWaa01gZ33fVL4KVx199giFjM51CqZVohQmGSz/6le+4/R9DQ/AWMv/0OrGnTg2g57x0pBaaJclwOfPVfSA+CCSIHIGEjxOeXXElpuARXuWiCdfVvN23n/rceL7iqXd3RBZWzGB+vzs2fiUNIOShA+J87+hMGsG4zm+/Ib6MZcGdcfqWWuPZal2Ty80yYmK363JfwO9r1sG2B1ohQGHfnThJPrew8tiRXmkT52DNmMv5nvyCy9FhUS3Pw89zrhG2jMhn2feVLJJ/vAkd9eEd5KKqN1/D5JVcEZwRohdaauBXliW1/ZXXd+sKmrPzro1aEI8ctPCQYMoRBIpvUF8w9k6nxCU7KTX1+oVjo9HXqhuzjAXyttSHi8Q3AiqJLLjfiy071g1yOOfygLGTT/sB9FAx7noAyCLrM6hrG/+R/KL7gIlR7W+dOaOUjbBvtOuz/9y/T/vuHu0NVP67pkTULuXrRctJutuDyWNLkjtfu5/22PTl3tVMwT5x0NCEzNOT9Q/nvTLopFlTN8S+dd64BfDNmx9Z1dTuHsrYygKLly28F/jLum981jXHjfZ0ZplekFCIUwdm2hbYH7++uBV1W0otQiKr/vIXK628IFvOm0wHTlQpa2oWk8ZabaP7pj7uNvPbHhDOmn8RF884h4SQRQmBJk5Sb5ofr7qK1y8CfRjOjdDLzymeQHWLPqMjZmCI76n/1+GtN4NlVq1Z9O7/Wfsh7Q3PqosXDD/s0NX2K4uK62u/90NBCqmG3smuFiMZovedunB3vH5xuyGuFVpRccgXjf3on1oyZQeoi/31SIqJRWu78Gfu//MUgwu4HkvJ7gC6Zfy7nzTyN9mwiZw/C7O6o53vrfkHKTQevU8Eag2VTjhvStHzeXri+q/516TVGuVlcnyb9yVzKQfd3poAcgKtKP/CAISor69yOjkvthYdnam5cgZ9K6aGUELvZAtPCb22h6XvfCYZCeu6fFiKIvn2f8BFLmPCLeyi++LLgYJ4uWVpZUkri2afZe80nO41zT63qVvnU/NPhyzl7xsl0OAk0mpgV5c3GLfzo1bvJ+i5SGoEbW3s4k4tqyfrOoIyxEIKOTFJfffhyFlfNy2Y877KoiO7uD3rotqipn2vFQw9prbVphsPv3/i1r+0Jz1vwURkOq+SqZ4UMR8SwDHI4jLPlXTAMIkcvBeUfDGt5SAqHiZ1wEvbcebhb3sHbWxcUd6REhML4zU0knnoSnckQXnQ4wrI7mZATEJE/VQ84evwi2p0Emxq3EDJsQobN9tZd7E0c4JjxizCkiS1NHOXy6r5NhE17gH0UkvZsh14+/xx14ZwzDd/3Px2yrEfz6/4HNNqDodmKFSuU1to0TPO1m2+4IR1ecvSHAZV68W9ChsJiWJoQCpFZuwZz4sRgW4rfCxPy1TGtsadOJ37m2Qghyb79FqqjA2FZyFAIgNSa1WReWYs9eQrmhImdtqFw7mTnPR41bhFZ3+GNA+9gSZOIFWJryw72dOzj6HGHYUqT8fFq1u59vRDM9Rbp5ol//qzT1KcOu8Dwff8G0zR/MpTTlQYdXeWZIEzzhZu//nUZWXrcMqRUqdUvCGnbQ2eCEAjDIPm3VdjTZ2DPmNk3E3LEFOEIkaXHET3uePzWVtzt21DZDMIOYcRieHV1dKz8I35jA/bsOcii4k5GSNmlYgZH1izAlCav7d+MEIKoFeG9lp2817aTI6oXUBIuwlEOr+578yAtyG/Zbc8m9fmzT1f/dPhyQ6G+ZRrmiqEebSWGfXqS49yEZd3cet+9qvEH3xWGZQtse2gLXqUkH+BVfn0FRWed0wkfvXla+UJN7nepF/9G6713k1m/Lojr4kVoNKqtDXPiREovu5Lij16AiES6HfCjc0GYFIK/7ljNnRsfQCmfqBmhzelgRulkvnzMP1EdreCLz6xgf6o5t5suWGumtCblpPXF88/Rl8w/TyqlvmkYxo3DOcjnkE5Ryh1n8r30X59h3803+DqVNEQsNjQmCAHKR7seZZ/+LGVXX9tJrL7SH10O7EFrks/9lbbf3UfmtfVozw0k3/NQqRShefMpuexK4mec1TmVWThpKVjWsbHhHW579R4a080Uh4rocJKUhUv4j2M/Q2u2nW+svo24Hc1tVM8iQF17xKXy1CnH4+Nfbwrz1jE7RekgJmSzl2Lbd+r3tsXq/uMrXvadt01ZUtJ5uM4QGrRUMkH81NMp/9JXsCZO6kasXiFOqS6aokmtfoH2Rx8mvXYNqqMDGY0Gp7N6HqEFCylZfgmxU08PFoQAWimUVhiGyd7EAW7fcC9vNrxLSag4t85YctWiC9nUsIU1e9fjKZ+aaKX35eOuMWeXTE07vvPpkBm6d0zPEevtbBmnre04q7j4Hnxv1oFv3OS3/+FRKUO2EKGhHGslwJCo9nbMceMou+oaij56YeDxDMgIv9um3ew7b5FY+SeSzz6Du7cuqJrlzhmwZ8+l6OzziZ1+RmFVjkIhtSTrZbln86Os3P48IdMuZEqnlUxia8sOvXT84eoLx15lhLHeS7vpK6N2dPWhHmcoRuogT33gwHiqqn4KfDT5l6do/MGtvle3x5BFRblUgz/4c8IcJ3ArDzucksuuIPah04LzKPPfmTtHvgBDvUEToNrbSb34PIlnnib7xut4LU3obBYhJdakyURPPoX4aacTXnxkt895fscafr35UdqyCRSKslCJf9XhFxonBNtXHm9KNV1XGausG4kDPUf8NFXtOZ/DsL5FKlV84IffVR2P/wEcR8pYrM9Aqc9jClNJtK8IzZlH/IyziJ38Iayp03qFIp0fV+pyCnfXSXyvbg/Jl14gvfpFsps3BXXq9naMsjLChy0mftrpRI4/AXPGTCRQl27kzvX3qbJQMdcd/QlpY3QANwohfvwPdZpqj+XfQfTc3HwYZWW3AmfotzZT/7Mf+6k1q6XQOjhPOF9mHCjhlT+cLZNGZx2MsnJCCxYSWXoc4UWLsWfPRsbiQ09LtbWSfm0D2Tc3knnjNZytW/DbWjFKy7CmTMU+comuuugKRU11HteeTjrJr8ZD8Te6Puc//ona2ewlhm3fCMxz166h4e5f+un1rwhcR8pINDjYWeuBtSKP/Z4XpCQ8DxmLYZRXYE2fjj1lGuaEiZg1NRjlFcjiEmQ0hgiFAi0QoD0Pncmi3SzacdHZLH5zE86O7aRfXkP6lZdRqZQyJ07SVZd/0ohd9gmAd8G/RQjzvn/4E7X7OlO+4e0XiypnHftpDOPzwCT1xus0PHCfSq1+QfstzVLaOWOdH5PtrykrH9Xmz4b3PHDdoHsCAoLbdlB3NoNqWmdXh0YrHdgiX6GcDDqdxk8ktAyHVfiIJaLq0itk6KxzAfYAtwM/F0K0/586U75P27DnrQp/3OxPGYZxNTCX1hba//QE7U//2XO2vCNUIiGFaQoZCoFpBmfBB0nxzhJhT8Z0YUjerexkoM4PgnUaWKXQnofKZjRCarOmWsU/eLJZ+ZGPwaLFAFuAu3j33V+JuXMbR0vqx4wBPWMGgF0PPhiZ9LGPnY9hXAGcAoTYvZOO51eRePklP/v2Zu23t0udTglhmAjbEsIwAxjKQVHBA9I9O7R0wQCjFDoguNauA0prGYkos2aciB19jFF24snIE04Cw8wStIr/du8TTzw24bzzUnnCD9e3/4diQF+MANDtDXMpqjwPOAc4CoigFPq19SQ2byK15V3tbtvqewf2ozJZoZ2s0J4bLJdSGpFrY9NBzREhpMY0EZalpR3SMhbBnDDZiMyeI+LzFmAfeSRMmQaQBjYAf8x2dDweLi5+q6vWjgXhx5wBPRnR8yH1/v0zqK5eRrDQ9HhgOtDp/DccgP37oLkJr7UVL5Egm0qC72OHI5iRCEYshiwrg4pKqK2FopL8ux1gO/AS8DKZzHMiEtk20D39v2RAL8Za9owkH7zwQuPs739/XHT8+DmY5nRgEjARqAHKgCKgBKjMvaURaM/9aQEO5AzpLuB9Uk3vPBSr3Le8xxFSuRNP1WgY18Fe/wsxze0PAbwc4wAAAABJRU5ErkJggg==" alt="AHP Group">
+  <h2>Chăm sóc khách hàng AHP</h2>
+  <p class="note" style="margin:0">Nhập mật khẩu chung của nhóm tư vấn. Trình duyệt sẽ nhớ cho các lần sau.</p>
+  <input type="text" name="username" value="nhomtuvan" autocomplete="username" hidden>
+  <label>Mật khẩu<input id="aPass" type="password" autocomplete="current-password"></label>
+  <button class="btn pri" type="submit" id="aGo">Vào trang</button>
+  <p class="note" id="aMsg" role="alert" style="margin:0"></p>
+  <p class="note" style="margin:0">Không nhớ mật khẩu: hỏi trưởng nhóm.</p>
+</form></div>
+<div id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastU">Hoàn tác</button></div>
+<datalist id="srcs"><option>Hội thảo 3</option><option>Telesale</option><option>Facebook</option><option>Giới thiệu</option><option>Hội thảo 18/12/2025</option></datalist>
+
+<script>
+{
+const STATUSES=["Data mới","Đủ thông tin liên lạc","Đã liên lạc","Đang tư vấn","Đã báo giá","Chốt","Mất deal"];
+const PROVS=["Hà Nội","Hải Phòng","Quảng Ninh","Bắc Ninh","Hưng Yên","Ninh Bình","Phú Thọ","Thái Nguyên","Tuyên Quang","Lào Cai","Lạng Sơn","Cao Bằng","Điện Biên","Lai Châu","Sơn La","Thanh Hóa","Nghệ An","Hà Tĩnh","Quảng Trị","Huế","Đà Nẵng","Quảng Ngãi","Gia Lai","Khánh Hòa","Đắk Lắk","Lâm Đồng","TP. Hồ Chí Minh","Đồng Nai","Tây Ninh","Cần Thơ","Vĩnh Long","Đồng Tháp","An Giang","Cà Mau"];
+const SECTORS=["Xi măng","Thép & kim loại","Nhiệt điện","Hóa chất & khí công nghiệp","Giấy & bao bì","Dệt may & da giày","Nhựa & cao su","Điện tử & thiết bị điện","Cơ khí, ô tô & lắp ráp","Vật liệu xây dựng","Thực phẩm, đồ uống & thuốc lá","Năng lượng tái tạo & thiết bị","Cơ quan, hiệp hội, nghiên cứu","Dịch vụ & khác"];
+let T=new Map();
+const STAGES=["Data mới","Đủ thông tin liên lạc","Đã liên lạc","Đang tư vấn","Đã báo giá","Chốt"];
+const SCOL={"Data mới":"#cdd5d2","Đủ thông tin liên lạc":"#a3c4ba","Đã liên lạc":"#6fa898","Đang tư vấn":"#2f8a74","Đã báo giá":"#00463c","Chốt":"#00a05a","Mất deal":"#ff6f59"};
+const selL=new Set(),selP=new Set();
+const isCall=l=>l.ch!=="Phân công";
+function stepper(c){const st=c.status||"Data mới";if(st==="Mất deal")return `<div class="steps lost">${STAGES.map(()=>"<i></i>").join("")}</div><span class="warnTxt" style="font-size:13px">Mất deal</span>`;
+  const k=STAGES.indexOf(st);return `<div class="steps ${st==="Chốt"?"won":""}">${STAGES.map((_,i)=>`<i class="${i<=k?"on":""}"></i>`).join("")}</div><span class="note">${esc(st)} · bước ${Math.max(k,0)+1}/${STAGES.length}</span>`}
+function prog(id,c,t){const since=c.assignedAt||"";const n=L.filter(l=>l.cid===id&&isCall(l)&&(!since||l.date>=since)).length;
+  return {since,n,daysA:since?days(since,t):null,untouched:!!(c.owner&&since&&!(c.last&&c.last>=since))}}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const addDays=(iso,n)=>{const [y,m,d]=iso.split("-").map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())};
+const days=(a,b)=>{const p=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const vn=iso=>iso?iso.split("-").reverse().join("/"):"—";
+let C=new Map(),L=[],LN=[],LH=[],db=null,cur=null,gotC=false,gotL=false;
+const mergeL=()=>{L=LH.concat(LN)};
+
+const opts=(sel,vals,first)=>{$(sel).innerHTML=(first!=null?`<option value="">${esc(first)}</option>`:"")+vals.map(v=>`<option>${esc(v)}</option>`).join("")};
+opts("#eProv",PROVS,"— Chọn tỉnh/thành phố —");opts("#eSector",SECTORS,"— Chọn ngành —");opts("#fN",SECTORS,"Tất cả");
+const members=()=>[...T.values()].filter(m=>m.active!==false).map(m=>m.name).filter(Boolean).sort((a,b)=>a.localeCompare(b,"vi"));
+function personSel(sel,val,first){const list=members();if(val&&!list.includes(val))list.push(val);opts(sel,list,first);$(sel).value=val||""}
+// chọn người nhận khách: chỉ người đang trong nhóm (không giữ tên cũ sau khi đổi tên)
+function targetSel(sel,first,extra){const list=members(),v=$(sel).value;$(sel).innerHTML=`<option value="">${esc(first)}</option>`+list.map(n=>`<option>${esc(n)}</option>`).join("")+(extra?`<option value="__none__">${esc(extra)}</option>`:"");$(sel).value=(list.includes(v)||(extra&&v==="__none__"))?v:""}
+for(const s of STATUSES){$("#fS").insertAdjacentHTML("beforeend",`<option>${s}</option>`);$("#eStatus").insertAdjacentHTML("beforeend",`<option>${s}</option>`)}
+
+function msg(t,err){const m=$("#msg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("err",!!err)}
+
+// tabs
+const tabs=[...document.querySelectorAll("nav button")];
+function show(v){for(const b of tabs){const on=b.dataset.v===v;b.setAttribute("aria-selected",on);$("#v-"+b.dataset.v).hidden=!on}try{localStorage.setItem("crmTab",v)}catch(e){}}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
+try{const t=localStorage.getItem("crmTab");if(t&&$("#v-"+t))show(t)}catch(e){}
+
+const isOpen=c=>c.status!=="Chốt"&&c.status!=="Mất deal";
+function needsCall(c,t){
+  if(!isOpen(c))return null;
+  if(c.nextDate&&c.nextDate<=t)return {late:c.nextDate<t,kind:c.nextDate<t?"over":"today",why:c.next||"Đến hẹn liên hệ",date:c.nextDate};
+  if(c.owner&&c.assignedAt&&!(c.last&&c.last>=c.assignedAt)){const d=days(c.assignedAt,t);if(d>=2)return {late:true,kind:"untouched",why:`Đã nhận ${d} ngày, chưa liên hệ lần nào`,date:c.assignedAt};
+    return {late:false,kind:"fresh",why:`Mới được giao${d?" hôm qua":" hôm nay"}, cần liên hệ trong 2 ngày`,date:c.assignedAt}}
+  if(!c.nextDate&&(c.temp==="Hot"||c.temp==="Warm"||c.status==="Đã báo giá"||c.status==="Đang tư vấn")){
+    const gap=c.last?days(c.last,t):999; if(gap>14)return {late:true,kind:"nosched",why:`Chưa liên hệ ${gap>900?"lần nào":gap+" ngày"} — cần đặt lịch`,date:c.last};
+  }
+  return null;
+}
+const KINDS={over:"Quá hạn",today:"Hôm nay",fresh:"Mới giao",untouched:"Chưa liên hệ sau giao",nosched:"Cần đặt lịch"};
+let qk="all";
+// "Tôi là" lưu theo mã thành viên, nên đổi tên không làm mất lựa chọn
+let meLost=false;
+const rawME=()=>{try{return localStorage.getItem("crmMe")||""}catch(e){return ""}};
+const setME=v=>{try{localStorage.setItem("crmMe",v)}catch(e){}};
+function ME(){if(ACC&&ACC.role!=="admin"){const tm=T.get(ACC.team_id||"");return tm&&tm.active!==false?(tm.name||""):""}
+  const v=rawME();if(!v)return "";
+  if(T.has(v)){const m=T.get(v);return m.active===false?"":(m.name||"")}
+  if(!T.size)return "";
+  const hit=[...T.entries()].find(([,m])=>m.name===v&&m.active!==false);
+  if(hit){setME(hit[0]);return hit[1].name}
+  meLost=true;setME("");return ""}
+const MOB=/(?:^|\D)(0(?:3[2-9]|5[2-9]|7[06-9]|8[1-9]|9\d)\d{7})(?!\d)/;
+function zalo(p){const m=String(p||"").replace(/(\d)[\s.](?=\d)/g,"$1").match(MOB);return m?m[1]:""}
+// "Đủ thông tin liên lạc" = tên một người cụ thể + SĐT di động / Zalo cá nhân (số tổng đài, số bàn, Zalo OA không tính)
+function personal(c){const n=String(c.contact||"").trim();return !!n&&!/^zalo\s*oa/i.test(n)&&!!zalo(c.phone)}
+const rank=c=>({Hot:0,Warm:1,Cold:2}[c.temp]??3);
+const tl=c=>c.temp||"Chưa đánh giá";
+
+function card(id,c,info,t){
+  const due=!info?"":info.kind==="fresh"?`<span class="due">Nhận ${esc(vn(info.date))}</span>`:info.kind==="untouched"?`<span class="due late">Nhận ${esc(vn(info.date))}</span>`:info.kind==="nosched"?`<span class="due late">Liên hệ cuối ${esc(vn(info.date))}</span>`:info.late?`<span class="due late">Quá hạn · ${esc(vn(info.date))}</span>`:`<span class="due">Hẹn ${esc(vn(info.date))}</span>`;
+  return `<article class="card ${info&&info.late?"over":""}">
+   <div class="row">${info&&info.kind&&info.kind!=="today"&&info.kind!=="over"?`<span class="kind">${esc(KINDS[info.kind])}</span>`:""}<span class="chip t-${esc(c.temp)}">● ${esc(tl(c))}</span><span class="chip">${esc(c.status)}</span>${due}</div>
+   <h3>${esc(c.name)}</h3>
+   <div class="act">${esc(info?info.why:(c.next||"—"))}</div>
+   <div class="meta"><span>${esc([c.contact,c.role].filter(Boolean).join(" · ")||"Chưa có đầu mối")}</span><span class="phone">${esc(c.phone||"Chưa có SĐT")}</span></div>${personal(c)?"":`<div class="note"><span class="warnTxt">Chưa có tên và SĐT di động/Zalo của người phụ trách</span> · gọi tổng đài để xin, không chào dịch vụ qua tổng đài</div>`}
+   <div class="note">Liên hệ gần nhất: ${esc(vn(c.last))}${c.owner?" · Tư vấn: "+esc(c.owner):" · <span class='warnTxt'>Chưa giao</span>"}</div>
+   <div class="row"><button class="btn pri" type="button" data-open="${esc(id)}" data-call="1">Ghi cuộc gọi</button><button class="btn" type="button" data-open="${esc(id)}" data-tab="info">Hồ sơ</button>${zalo(c.phone)?`<a class="btn" href="https://zalo.me/${zalo(c.phone)}" target="_blank" rel="noopener">Zalo</a>`:""}</div>
+   <div class="quick"><span class="note" style="align-self:center">Ghi nhanh:</span><button class="btn" type="button" data-q="nopick" data-id="${esc(id)}">Không nghe máy</button><button class="btn" type="button" data-q="later" data-id="${esc(id)}">Hẹn gọi lại</button><button class="btn" type="button" data-q="sent" data-id="${esc(id)}">Đã gửi tài liệu</button></div>
+  </article>`;
+}
+
+function render(){
+  const t=today(),all=[...C.entries()],me=ME();
+  if(me&&![...T.values()].some(m=>m.name===me)&&T.size){/* người đã bị xóa khỏi nhóm */}
+  {const act=[...T.entries()].filter(([,m])=>m.active!==false&&m.name).sort((a,b)=>a[1].name.localeCompare(b[1].name,"vi"));
+   $("#me").innerHTML=`<option value="">Quản lý – xem toàn nhóm</option>`+act.map(([id,m])=>`<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+   $("#me").value=me?(act.find(([,m])=>m.name===me)||[""])[0]:"";$("#me").disabled=!!(ACC&&ACC.role!=="admin");}
+  if(meLost){meLost=false;toast("Tên của bạn trong nhóm đã được đổi hoặc không còn. Hãy chọn lại tên ở ô “Tôi là”.")}
+  const arr=me?all.filter(([,c])=>c.owner===me):all;
+  const due=arr.map(([id,c])=>[id,c,needsCall(c,t)]).filter(x=>x[2]).sort((a,b)=>(b[2].late-a[2].late)||rank(a[1])-rank(b[1])||String(a[2].date).localeCompare(String(b[2].date)));
+  const soon=arr.filter(([,c])=>c.nextDate&&c.nextDate>t&&c.nextDate<=addDays(t,7)&&isOpen(c)).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate));
+  $("#kDue").textContent=due.length;$("#tabCnt").textContent=due.length;$("#tabCnt").hidden=!due.length;$("#kDueL").textContent=me?"Việc của tôi cần làm":"Cần gọi đến hôm nay";
+  $("#kHot").textContent=arr.filter(([,c])=>(c.temp==="Hot"||c.temp==="Warm")&&isOpen(c)).length;
+  $("#kQuote").textContent=arr.filter(([,c])=>c.status==="Đang tư vấn"||c.status==="Đã báo giá").length;
+  const wk=addDays(t,-7);$("#kWeek").textContent=L.filter(l=>isCall(l)&&l.date>wk&&l.date<=t&&(!me||l.by===me)).length;
+  $("#kAll").textContent=arr.length;
+  $("#qTitle").textContent=me?`Việc của ${me}`:"Cần liên hệ (toàn nhóm)";
+  $("#qWho").textContent=me?"Chỉ hiện khách được giao cho bạn. Chọn “Quản lý” ở ô Tôi là để xem toàn nhóm.":"Đến hẹn, quá hẹn, nhận khách quá 2 ngày chưa gọi, và khách nóng chưa có lịch hẹn.";
+  const cnt=k=>k==="all"?due.length:due.filter(x=>x[2].kind===k).length;
+  if(qk!=="all"&&!cnt(qk))qk="all";
+  $("#qChips").innerHTML=["all","over","today","fresh","untouched","nosched"].map(k=>`<button type="button" data-qk="${k}" aria-pressed="${qk===k}">${k==="all"?"Tất cả":KINDS[k]}<b>${cnt(k)}</b></button>`).join("");
+  const shown=qk==="all"?due:due.filter(x=>x[2].kind===qk);
+  $("#qDue").innerHTML=shown.length?shown.map(([id,c,i])=>card(id,c,i,t)).join(""):`<div class="empty">${me&&!arr.length?"Bạn chưa được giao khách nào. Người quản lý giao khách ở tab “Phân công & tiến độ”.":"Không còn việc đến hạn. Đặt lịch hẹn trong hồ sơ khách để hàng đợi tự lên."}</div>`;
+  $("#qSoon").innerHTML=soon.length?soon.map(([id,c])=>card(id,c,{late:false,why:c.next||"Liên hệ",date:c.nextDate},t)).join(""):`<div class="empty">Chưa có lịch hẹn trong 7 ngày tới.</div>`;
+  // filter options
+  const have=new Set(arr.map(([,c])=>c.prov).filter(Boolean));const provs=PROVS.filter(p=>have.has(p)).concat([...have].filter(p=>!PROVS.includes(p)));
+  const owners=[...new Set(members().concat(arr.map(([,c])=>c.owner).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"vi"));
+  fillSel("#fP",provs);fillSel("#fO",owners,1);
+  renderList();renderFunnel(arr,t);renderLog();renderTeam(arr,t);
+}
+function fillSel(sel,vals,keep){const s=$(sel),v=s.value,base=keep?2:1;while(s.options.length>base)s.remove(base);for(const x of vals){const o=document.createElement("option");o.textContent=x;s.append(o)}s.value=v}
+
+function renderList(){
+  const q=$("#fQ").value.trim().toLowerCase(),S=$("#fS").value,TP=$("#fT").value,P=$("#fP").value,N=$("#fN").value,O=$("#fO").value;
+  const rows=[...C.entries()].filter(([,c])=>(!S||c.status===S)&&(!TP||(TP==="_"?!c.temp:c.temp===TP))&&(!P||c.prov===P)&&(!N||c.sector===N)&&(!O||(O==="-"?!c.owner:c.owner===O))&&(!q||[c.name,c.contact,c.phone,c.sector,c.sectorDetail,c.prov,c.provOld,c.email,c.process,c.seu].join(" ").toLowerCase().includes(q)))
+   .sort((a,b)=>rank(a[1])-rank(b[1])||String(b[1].last).localeCompare(String(a[1].last)));
+  $("#listCount").textContent=`${rows.length} / ${C.size} doanh nghiệp`;
+  for(const id of [...selL])if(!C.has(id))selL.delete(id);
+  $("#listAll").checked=rows.length>0&&rows.every(([id])=>selL.has(id));
+  $("#tb").innerHTML=rows.map(([id,c])=>`<tr data-open="${esc(id)}" tabindex="0"><td class="ck"><input type="checkbox" data-sl="${esc(id)}" ${selL.has(id)?"checked":""} aria-label="Chọn ${esc(c.name)}"></td><td><strong>${esc(c.name)}</strong><span class="sub">${esc([c.prov,c.sector].filter(Boolean).join(" · "))}</span></td><td>${stepper(c)}</td><td><span class="t-${esc(c.temp)}">● ${esc(tl(c))}</span></td><td>${esc(vn(c.last))}</td><td>${esc(c.next||"")}${c.nextDate?`<span class="sub">${esc(vn(c.nextDate))}</span>`:""}</td><td>${c.owner?esc(c.owner):'<span class="note">Chưa giao</span>'}${c.assignedAt?`<span class="sub">từ ${esc(vn(c.assignedAt))}</span>`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="note">Không có doanh nghiệp khớp bộ lọc.</td></tr>`;
+}
+["#fQ","#fS","#fT","#fP","#fN","#fO"].forEach(s=>$(s).addEventListener("input",renderList));
+function bulkUI(){const n=selL.size;$("#listBar").hidden=!n;$("#listSel").textContent=`Đã chọn ${n} khách`;targetSel("#listTo","— Chọn người tư vấn —","Bỏ phân công (thu hồi khách)");
+  const p=selP.size;$("#poolSel").textContent=p?`Đã chọn ${p} khách chưa giao`:"Chọn khách bên dưới rồi giao cho người tư vấn";$("#poolGo").disabled=!p}
+document.addEventListener("change",e=>{const a=e.target.closest("[data-sl]"),b=e.target.closest("[data-sp]");
+  if(a){a.checked?selL.add(a.dataset.sl):selL.delete(a.dataset.sl);bulkUI()}
+  if(b){b.checked?selP.add(b.dataset.sp):selP.delete(b.dataset.sp);bulkUI()}
+  if(e.target.id==="listAll"){for(const el of document.querySelectorAll("[data-sl]")){el.checked=e.target.checked;e.target.checked?selL.add(el.dataset.sl):selL.delete(el.dataset.sl)}bulkUI()}
+  if(e.target.id==="poolAll"){for(const el of document.querySelectorAll("[data-sp]")){el.checked=e.target.checked;e.target.checked?selP.add(el.dataset.sp):selP.delete(el.dataset.sp)}bulkUI()}});
+let assigning=false;
+async function assign(ids,owner,msgEl){if(assigning)return;if(!db){$(msgEl).textContent="Chưa kết nối dữ liệu.";return}
+  if(owner&&!members().includes(owner)){$(msgEl).textContent=`“${owner}” không còn trong nhóm tư vấn. Chọn lại người nhận.`;return}
+  assigning=true;let n=0;const t=today(),now=new Date().toISOString();
+  try{for(const id of ids){const c=C.get(id);if(!c||(c.owner||"")===owner)continue;$(msgEl).textContent=`Đang giao ${++n}/${ids.length}…`;
+      await db.doc("customers/"+id).update({owner,assignedAt:owner?t:"",updated:now});
+      await db.collection("logs").add({cid:id,date:t,ch:"Phân công",res:owner?(c.owner?`Chuyển từ ${c.owner} sang ${owner}`:`Giao cho ${owner}`):`Bỏ phân công (trước: ${c.owner})`,note:"",by:"",at:now})}
+    $(msgEl).textContent=n?`Đã cập nhật ${n} khách.`:"Không có thay đổi.";return true}
+  catch(err){$(msgEl).textContent="Lỗi: "+(err&&err.message||err)}finally{assigning=false}}
+$("#listGo").onclick=async()=>{const v=$("#listTo").value;if(!v){$("#listMsg").textContent="Chọn người tư vấn trước (hoặc chọn “Bỏ phân công” để thu hồi).";return}
+  if(await assign([...selL],v==="__none__"?"":v,"#listMsg")){selL.clear();bulkUI();renderList()}};
+$("#listClear").onclick=()=>{selL.clear();bulkUI();renderList()};
+$("#poolGo").onclick=async()=>{const to=$("#poolTo").value;if(!to){$("#poolMsg").textContent="Chọn người tư vấn trước.";return}if(await assign([...selP],to,"#poolMsg")){selP.clear();bulkUI()}};
+
+function bars(el,items,hotKey){const max=Math.max(1,...items.map(i=>i[1]));$(el).innerHTML=items.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i class="${k===hotKey?"hot":""}" style="width:${Math.max(v?2:0,v/max*100)}%"></i><b>${v}</b></div>`).join("")||`<p class="note">Chưa có dữ liệu.</p>`}
+function renderFunnel(arr,t){
+  bars("#cStatus",STATUSES.map(s=>[s,arr.filter(([,c])=>c.status===s).length]),"Mất deal");
+  bars("#cTemp",["Hot","Warm","Cold","Chưa đánh giá"].map(s=>[s,arr.filter(([,c])=>tl(c)===s).length]),"Hot");
+  const w=[];for(let i=11;i>=0;i--){const end=addDays(t,-7*i),st=addDays(end,-6);w.push([`${vn(st).slice(0,5)}–${vn(end).slice(0,5)}`,L.filter(l=>isCall(l)&&l.date>=st&&l.date<=end).length])}
+  bars("#cWeek",w);
+  const m=addDays(t,-30),by={};for(const l of L)if(isCall(l)&&l.date>m&&l.date<=t){const k=l.by||"Chưa ghi người";by[k]=(by[k]||0)+1}
+  bars("#cBy",Object.entries(by).sort((a,b)=>b[1]-a[1]));
+  const sec={};for(const [,c] of arr){const k=c.sector||"Chưa phân loại";sec[k]=(sec[k]||0)+1}
+  bars("#cSec",Object.entries(sec).sort((a,b)=>b[1]-a[1]).slice(0,8));
+  const lost=arr.filter(([,c])=>c.status==="Mất deal");
+  $("#cLost").innerHTML=lost.map(([id,c])=>`<div class="log"><time>${esc(vn(c.last))}</time><div><a href="#" data-open="${esc(id)}">${esc(c.name)}</a><div class="note">${esc(c.note||"—")}</div></div></div>`).join("")||`<p class="note">Chưa có deal mất.</p>`;
+}
+function renderLog(){if($("#dlg").open&&cur)renderHist();
+  const s=[...L].sort((a,b)=>b.date.localeCompare(a.date)||String(b.at||"").localeCompare(String(a.at||""))).slice(0,150);
+  $("#logCount").textContent=`${L.length} lượt · hiển thị 150 lượt mới nhất`;
+  $("#logList").innerHTML=s.map(l=>{const c=C.get(l.cid);return `<div class="log"><time>${esc(vn(l.date))}</time><div><a href="#" data-open="${esc(l.cid)}">${esc(c?c.name:"(đã xóa)")}</a> <span class="note">· ${esc(l.ch||"")}${l.by?" · "+esc(l.by):""}</span><div>${esc(l.res)}${l.note?" — "+esc(l.note):""}</div></div></div>`}).join("")||`<div class="empty">Chưa có lượt liên hệ nào.</div>`;
+}
+
+function renderTeam(arr,t){
+  $("#stageLegend").innerHTML=STAGES.concat("Mất deal").map(s=>`<span><b style="background:${SCOL[s]}"></b>${esc(s)}</span>`).join("");
+  const w7=addDays(t,-7),names=members();
+  const statRow=(label,list,calls)=>{const tot=list.length||1;
+    const stk=STAGES.concat("Mất deal").map(s=>{const n=list.filter(([,c])=>(c.status||"Data mới")===s).length;return n?`<span style="width:${n/tot*100}%;background:${SCOL[s]}" title="${esc(s)}: ${n}"></span>`:""}).join("");
+    const due=list.filter(([,c])=>needsCall(c,t)).length,un=list.filter(([id,c])=>prog(id,c,t).untouched).length;
+    const q=list.filter(([,c])=>c.status==="Đã báo giá").length,w=list.filter(([,c])=>c.status==="Chốt").length;
+    const ns=list.filter(([,c])=>isOpen(c)&&!c.nextDate).length;
+    return `<tr><td><strong>${esc(label)}</strong></td><td class="num">${list.length}</td><td><div class="stk">${stk}</div></td><td class="num ${due?"warnTxt":""}">${due}</td><td class="num ${un?"warnTxt":""}">${calls==null?"—":un}</td><td class="num">${ns}</td><td class="num">${calls==null?"—":calls}</td><td class="num">${q} / ${w}</td></tr>`};
+  const rowsT=names.map(n=>statRow(n,arr.filter(([,c])=>c.owner===n),L.filter(l=>isCall(l)&&l.by===n&&l.date>w7&&l.date<=t).length));
+  const unA=arr.filter(([,c])=>!c.owner);
+  $("#teamTbl").innerHTML=rowsT.join("")+statRow("Chưa giao",unA,null)||"";
+  if(!names.length)$("#teamTbl").insertAdjacentHTML("afterbegin",`<tr><td colspan="8" class="note">Chưa có người tư vấn. Bấm “Thêm người tư vấn” để bắt đầu phân công.</td></tr>`);
+  // pool
+  for(const id of [...selP])if(!C.get(id)||C.get(id).owner)selP.delete(id);
+  const pool=unA.filter(([,c])=>c.status!=="Mất deal").sort((a,b)=>rank(a[1])-rank(b[1])||String(b[1].last).localeCompare(String(a[1].last)));
+  $("#poolCount").textContent=`${pool.length} khách (không tính deal đã mất)`;
+  $("#poolTb").innerHTML=pool.map(([id,c])=>`<tr data-open="${esc(id)}" tabindex="0"><td class="ck"><input type="checkbox" data-sp="${esc(id)}" ${selP.has(id)?"checked":""} aria-label="Chọn ${esc(c.name)}"></td><td><strong>${esc(c.name)}</strong><span class="sub">${esc([c.prov,c.sector].filter(Boolean).join(" · "))}</span></td><td><span class="t-${esc(c.temp)}">● ${esc(tl(c))}</span></td><td>${stepper(c)}</td><td>${esc(vn(c.last))}</td></tr>`).join("")||`<tr><td colspan="5" class="note">Tất cả khách đã được giao.</td></tr>`;
+  $("#poolAll").checked=pool.length>0&&pool.every(([id])=>selP.has(id));
+  targetSel("#poolTo","— Chọn người tư vấn —");bulkUI();
+  // lanes
+  const open=new Set([...document.querySelectorAll("details.lane[open]")].map(d=>d.dataset.n));
+  $("#lanes").innerHTML=names.map(n=>{const list=arr.filter(([,c])=>c.owner===n).sort((a,b)=>(needsCall(b[1],t)?1:0)-(needsCall(a[1],t)?1:0)||rank(a[1])-rank(b[1]));
+    const due=list.filter(([,c])=>needsCall(c,t)).length;
+    return `<details class="lane" data-n="${esc(n)}" ${open.has(n)?"open":""}><summary><span>${esc(n)}</span><span class="note">${list.length} khách${due?` · <span class="warnTxt">${due} cần gọi</span>`:""}</span></summary>
+      ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>Doanh nghiệp</th><th>Tiến độ</th><th>Ngày giao</th><th>Liên hệ từ khi giao</th><th>Việc tiếp theo</th></tr></thead><tbody>${list.map(([id,c])=>{const p=prog(id,c,t),nc=needsCall(c,t);
+        return `<tr data-open="${esc(id)}" tabindex="0"><td><strong>${esc(c.name)}</strong><span class="sub"><span class="t-${esc(c.temp)}">● ${esc(tl(c))}</span> · ${esc(c.prov||"")}</span></td><td>${stepper(c)}</td><td>${esc(vn(p.since))}${p.daysA!=null?`<span class="sub">${p.daysA} ngày</span>`:""}</td><td class="num">${p.n}${p.untouched?`<span class="sub warnTxt">Chưa liên hệ</span>`:`<span class="sub">gần nhất ${esc(vn(c.last))}</span>`}</td><td>${esc(c.next||"—")}${c.nextDate?`<span class="sub ${nc&&nc.late?"warnTxt":""}">${esc(vn(c.nextDate))}</span>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Chưa được giao khách nào.</p>`}
+    </details>`}).join("")||`<div class="empty">Thêm người tư vấn để bắt đầu phân công.</div>`;
+  const m30=addDays(t,-30),list=[...T.entries()].sort((a,b)=>(b[1].active!==false)-(a[1].active!==false)||String(a[1].name).localeCompare(String(b[1].name),"vi"));
+  $("#teamList").innerHTML=list.map(([id,m])=>{
+    const mine=arr.filter(([,c])=>c.owner===m.name),dueN=mine.filter(([,c])=>needsCall(c,t)).length,hot=mine.filter(([,c])=>c.temp==="Hot"||c.temp==="Warm").length;
+    const calls=L.filter(l=>isCall(l)&&l.by===m.name&&l.date>m30&&l.date<=t).length;
+    return `<article class="card"${m.active===false?' style="opacity:.6"':""}>
+      <div class="row"><span class="chip">${esc(m.role||"Tư vấn viên")}</span>${m.active===false?'<span class="chip">Ngừng hoạt động</span>':""}</div>
+      <h3>${esc(m.name)}</h3>
+      <div class="note">${esc([m.phone,m.email].filter(Boolean).join(" · ")||"Chưa có liên hệ")}</div>
+      ${m.note?`<div class="note">${esc(m.note)}</div>`:""}
+      <div class="row" style="gap:18px"><div><b style="font-size:24px">${mine.length}</b><div class="note">khách phụ trách</div></div><div><b style="font-size:24px;color:var(--hot)">${dueN}</b><div class="note">cần gọi</div></div><div><b style="font-size:24px">${hot}</b><div class="note">Hot/Warm</div></div><div><b style="font-size:24px">${calls}</b><div class="note">lượt liên hệ 30 ngày</div></div></div>
+      <div class="row"><button class="btn admin-only" type="button" data-team="${esc(id)}">Sửa</button><button class="btn" type="button" data-filter-owner="${esc(m.name)}">Xem khách</button></div>
+    </article>`}).join("")||`<div class="empty">Chưa có người tư vấn. Bấm “Thêm người tư vấn”.</div>`;
+}
+let tcur=null,tsaving=false;
+function openT(id){tcur=id;const m=id?T.get(id):{active:true,role:"Tư vấn viên"};if(id&&!m)return;
+  $("#tTitle").textContent=id?"Sửa người tư vấn":"Thêm người tư vấn";
+  $("#tName").value=m.name||"";$("#tName").readOnly=false;$("#tRole").value=m.role||"Tư vấn viên";$("#tPhone").value=m.phone||"";$("#tEmail").value=m.email||"";$("#tNote").value=m.note||"";$("#tActive").value=m.active===false?"0":"1";$("#tMsg").textContent=id?"Đổi tên sẽ tự cập nhật ở mọi khách đã giao và trong lịch sử liên hệ.":"";
+  $("#tdlg").showModal();$("#tName").focus()}
+$("#addTeamBtn").onclick=$("#addTeamBtn2").onclick=()=>openT(null);
+$("#tClose").onclick=$("#tCancel").onclick=()=>$("#tdlg").close();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-team]");if(b){openT(b.dataset.team);return}
+  const f=e.target.closest("[data-filter-owner]");if(f){$("#fO").value=f.dataset.filterOwner;renderList();show("list")}});
+$("#tfrm").addEventListener("submit",async e=>{e.preventDefault();if(tsaving)return;
+  if(!db){$("#tMsg").textContent="Chưa kết nối được dữ liệu.";return}
+  const name=$("#tName").value.trim().replace(/\s+/g," ");if(!name){$("#tMsg").textContent="Cần nhập họ tên.";return}
+  if([...T.entries()].some(([tid,m])=>tid!==tcur&&String(m.name).toLowerCase()===name.toLowerCase())){$("#tMsg").textContent="Đã có người tư vấn trùng tên.";return}
+  const body={role:$("#tRole").value,phone:$("#tPhone").value.trim(),email:$("#tEmail").value.trim(),note:$("#tNote").value.trim(),active:$("#tActive").value==="1",updated:new Date().toISOString()};
+  tsaving=true;$("#tSave").disabled=true;$("#tMsg").textContent="Đang lưu…";
+  try{if(tcur){const old=(T.get(tcur)||{}).name||"";
+      if(old&&old!==name){
+        const cs=[...C.entries()].filter(([,c])=>c.owner===old||(Array.isArray(c.hist)&&c.hist.some(h=>h.by===old)));
+        const ls=LN.filter(l=>l.by===old&&l.id);
+        const tot=cs.length+ls.length;let n=0;
+        await db.doc("team/"+tcur).update({...body,name});
+        for(const [cid,c] of cs){$("#tMsg").textContent=`Đang cập nhật tên ${++n}/${tot}…`;const u={};if(c.owner===old)u.owner=name;if(Array.isArray(c.hist)&&c.hist.some(h=>h.by===old))u.hist=c.hist.map(h=>h.by===old?{...h,by:name}:h);await db.doc("customers/"+cid).update(u)}
+        for(const l of ls){$("#tMsg").textContent=`Đang cập nhật tên ${++n}/${tot}…`;await db.doc("logs/"+l.id).update({by:name})}
+        try{if(localStorage.getItem("crmBy")===old)localStorage.setItem("crmBy",name)}catch(x){}
+        toast(`Đã đổi tên “${old}” thành “${name}” · cập nhật ${cs.length} khách, ${ls.length} lượt liên hệ`);
+      }else await db.doc("team/"+tcur).update(body)}
+    else await db.collection("team").add({name,...body,created:today()});$("#tdlg").close()}
+  catch(err){$("#tMsg").textContent="Không lưu được: "+(err&&err.message||err)}
+  finally{tsaving=false;$("#tSave").disabled=false}});
+
+// open dialog
+document.addEventListener("click",e=>{if(e.target.matches("input[type=checkbox]")||e.target.closest("td.ck"))return;const o=e.target.closest("[data-open]");if(!o)return;e.preventDefault();openC(o.dataset.open,!!o.dataset.call,o.dataset.tab)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-open]"))openC(e.target.dataset.open)});
+$("#addBtn").onclick=()=>openC(null);
+let nextTouched=false,dupOK=false;
+const RESMAP={"Đã trao đổi":[3,"Đã liên lạc"],"Không nghe máy":[1,""],"Hẹn gọi lại":[2,""],"Đã gửi tài liệu":[3,"Đã liên lạc"],"Đã gửi báo giá":[5,"Đã báo giá"],"Từ chối / không nhu cầu":[30,""],"Xin được đầu mối mới":[1,"Đủ thông tin liên lạc"]};
+function hint(){const st=$("#eStatus").value,nd=$("#eNextDate").value;$("#schedHint").textContent=(st==="Chốt"||st==="Mất deal")?"":nd?`Khách sẽ lên hàng đợi ngày ${vn(nd)}.`:"Chưa có lịch hẹn: khách đang mở nên có ngày hẹn tiếp theo.";}
+function suggest(){if(!cur)return;$("#lOn").checked=true;const r=RESMAP[$("#lRes").value];if(!r)return;const c=C.get(cur)||{};
+  if(!nextTouched&&isOpen({status:$("#eStatus").value})){$("#eNextDate").value=addDays($("#lDate").value||today(),r[0]);if(!$("#eNext").value||$("#eNext").dataset.auto){$("#eNext").value=$("#lRes").value==="Từ chối / không nhu cầu"?"Liên hệ lại sau 1 tháng":$("#lRes").value==="Đã gửi báo giá"?"Hỏi phản hồi báo giá":"Gọi lại";$("#eNext").dataset.auto="1"}}
+  if(r[1]){const a=STAGES.indexOf($("#eStatus").value),b=STAGES.indexOf(r[1]);if(a>=0&&b>a)$("#eStatus").value=r[1]}
+  hint()}
+["#lRes","#lCh"].forEach(s=>$(s).addEventListener("change",suggest));$("#lNote").addEventListener("input",()=>{$("#lOn").checked=true});
+$("#eNextDate").addEventListener("input",()=>{nextTouched=true;hint()});$("#eStatus").addEventListener("change",hint);$("#eNext").addEventListener("input",()=>delete $("#eNext").dataset.auto);
+$("#qd").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=+b.dataset.d;$("#eNextDate").value=d<0?"":addDays(today(),d);nextTouched=true;hint()});
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/\b(cong ty|cty|ctcp|tnhh|co phan|mot thanh vien|mtv|viet nam|vn)\b/g,"").replace(/[^a-z0-9]/g,"");
+function findDup(b){const n=norm(b.name),ph=zalo(b.phone);for(const [id,c] of C){const m=norm(c.name);if(n.length>4&&m&&(m===n||m.includes(n)||n.includes(m)))return c;if(ph&&zalo(c.phone)===ph)return c}return null}
+const F={name:"#eName",prov:"#eProv",sector:"#eSector",sectorDetail:"#eSectorDetail",process:"#eProcess",seu:"#eSeu",contact:"#eContact",role:"#eRole",phone:"#ePhone",email:"#eEmail",src:"#eSrc",need:"#eNeed",note:"#eNote",status:"#eStatus",temp:"#eTemp",next:"#eNext",nextDate:"#eNextDate",owner:"#eOwner"};
+let dTab="log",hf="all";
+function dshow(t){dTab=t;for(const b of document.querySelectorAll("[data-dt]")){const on=b.dataset.dt===t;b.setAttribute("aria-selected",on);$("#dp-"+b.dataset.dt).hidden=!on}$(".dbody").scrollTop=0}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dt]");if(b){dshow(b.dataset.dt);return}
+  const f=e.target.closest("[data-hf]");if(f){hf=f.dataset.hf;renderHist();return}
+  if(e.target.closest("#seeAll"))dshow("hist")});
+function histOf(id){return L.filter(l=>l.cid===id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.at||"").localeCompare(String(a.at||"")))}
+function renderHist(){if(!cur)return;const h=histOf(cur),calls=h.filter(isCall),sys=h.length-calls.length;
+  $("#histN").textContent=calls.length||"";
+  $("#hFilter").innerHTML=[["all","Tất cả",h.length],["call","Liên hệ",calls.length],["sys","Phân công",sys]].map(([k,t,n])=>`<button type="button" data-hf="${k}" aria-pressed="${hf===k}">${t}<b>${n}</b></button>`).join("");
+  const list=hf==="call"?calls:hf==="sys"?h.filter(l=>!isCall(l)):h;
+  $("#hist").innerHTML=list.map(l=>{const sy=!isCall(l);return `<div class="ti ${sy?"sys":""}"><time>${esc(vn(l.date))}</time><span class="dot"></span><div class="body"><div>${esc(l.res)}</div>${l.note?`<div>${esc(l.note)}</div>`:""}<div class="meta">${esc([sy?"Phân công":l.ch,l.by].filter(Boolean).join(" · "))}</div></div></div>`}).join("")||`<div class="empty">Chưa có lịch sử liên hệ.</div>`;
+  const r=calls.slice(0,2);
+  $("#recent").hidden=!r.length;
+  $("#recent").innerHTML=`<div class="rh"><span>Liên hệ gần nhất</span>${calls.length>2?`<button type="button" id="seeAll">Xem cả ${calls.length} lượt</button>`:""}</div>`+r.map(l=>`<div class="ri"><time>${esc(vn(l.date))}</time>${esc(l.res)}${l.note?" — "+esc(l.note):""}</div>`).join("")}
+function openC(id,focusCall,tab){
+  cur=id;const c=id?C.get(id):{status:"Data mới",temp:""};
+  if(id&&!c)return;
+  personSel("#eOwner",c.owner,"— Chưa giao —");
+  for(const [k,s] of Object.entries(F))if(k!=="owner")$(s).value=c[k]||"";
+  if(c.prov&&!PROVS.includes(c.prov)){$("#eProv").insertAdjacentHTML("beforeend",`<option>${esc(c.prov)}</option>`);$("#eProv").value=c.prov}
+  if(c.sector&&!SECTORS.includes(c.sector)){$("#eSector").insertAdjacentHTML("beforeend",`<option>${esc(c.sector)}</option>`);$("#eSector").value=c.sector}
+  $("#provOldNote").textContent=c.provOld?`Địa danh cũ: ${c.provOld}`:"";
+  if(id){const p=prog(id,c,today());$("#progBox").hidden=false;$("#progBox").innerHTML=`${stepper(c)}<div>${c.owner?`Người tư vấn: <strong>${esc(c.owner)}</strong> · giao từ ${esc(vn(p.since))}${p.daysA!=null?` (${p.daysA} ngày)`:""} · ${p.n} lượt liên hệ từ khi giao${p.untouched?' · <span class="warnTxt">chưa liên hệ lần nào</span>':""}`:'<span class="warnTxt">Chưa giao người tư vấn</span>'}</div>`}else $("#progBox").hidden=true;
+  $("#dTitle").textContent=id?c.name:"Thêm khách hàng";
+  $("#dSub").textContent=id?[c.contact,c.phone,c.prov].filter(Boolean).join(" · "):"Điền thông tin doanh nghiệp, rồi chọn giai đoạn và người tư vấn";
+  $("#lDate").value=today();$("#lRes").selectedIndex=0;$("#lCh").selectedIndex=0;$("#lNote").value="";
+  let lastBy="";try{lastBy=localStorage.getItem("crmBy")||""}catch(e){}
+  personSel("#lBy",ME()||lastBy||c.owner||"","— Chọn người tư vấn —");
+  $("#lOn").checked=!!focusCall;nextTouched=false;hint();dupOK=false;$("#saveMsg").textContent="";
+  // tabs: new customer → info first, no call log, no history
+  $("#callBox").hidden=!id;$("#dt-hist").hidden=!id;$("#recent").hidden=!id;
+  $("#dt-log").firstChild.textContent=id?"Ghi nhận liên hệ":"Giai đoạn & phân công";
+  hf="all";if(id)renderHist();else{$("#histN").textContent=""}
+  dshow(id?(tab||"log"):"info");
+  $("#dlg").showModal();
+  (id?(dTab==="info"?$("#eContact"):focusCall?$("#lRes"):$("#lNote")):$("#eName")).focus();
+}
+$("#dClose").onclick=$("#cancelBtn").onclick=()=>$("#dlg").close();
+$("#me").addEventListener("change",e=>{setME(e.target.value);qk="all";render()});
+document.addEventListener("click",e=>{const k=e.target.closest("[data-qk]");if(k){qk=k.dataset.qk;render();return}
+  const q=e.target.closest("[data-q]");if(q)quick(q.dataset.id,q.dataset.q,q)});
+let toastT=null,undoFn=null;
+function toast(t,u){$("#toastT").textContent=t;undoFn=u;$("#toastU").hidden=!u;$("#toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("#toast").hidden=true;undoFn=null},7000)}
+$("#toastU").onclick=async()=>{const f=undoFn;undoFn=null;$("#toast").hidden=true;if(f){try{await f();toast("Đã hoàn tác.")}catch(e){toast("Không hoàn tác được.")}}};
+let qbusy=false;
+async function quick(id,kind,btn){const c=C.get(id);if(!c||!db||qbusy)return;qbusy=true;btn.disabled=true;
+  const t=today(),now=new Date().toISOString(),by=ME()||c.owner||"";
+  const res={nopick:"Không nghe máy",later:"Hẹn gọi lại",sent:"Đã gửi tài liệu"}[kind],nd=addDays(t,{nopick:1,later:2,sent:3}[kind]);
+  const prev={last:c.last||"",next:c.next||"",nextDate:c.nextDate||"",status:c.status||"Data mới",updated:c.updated||""};
+  try{const ref=await db.collection("logs").add({cid:id,date:t,ch:kind==="sent"?"Zalo":"Gọi điện",res,note:"",by,at:now});
+    const upd={last:t>(c.last||"")?t:c.last,nextDate:nd,next:kind==="nopick"?"Gọi lại (lần trước không nghe máy)":kind==="sent"?"Hỏi phản hồi tài liệu đã gửi":(c.next||"Gọi lại theo hẹn"),updated:now};
+    if(kind!=="nopick"&&STAGES.indexOf(c.status||"Data mới")>=0&&STAGES.indexOf(c.status||"Data mới")<STAGES.indexOf("Đã liên lạc"))upd.status="Đã liên lạc";
+    await db.doc("customers/"+id).update(upd);
+    toast(`${c.name}: ${res} · hẹn ${vn(nd)}`,async()=>{await ref.delete();await db.doc("customers/"+id).update(prev)})}
+  catch(err){toast("Không lưu được: "+(err&&err.message||err))}finally{qbusy=false;btn.disabled=false}}
+
+let saving=false;
+$("#frm").addEventListener("submit",async e=>{
+  e.preventDefault(); if(saving)return;
+  if(!db){$("#saveMsg").textContent="Chưa kết nối được dữ liệu, không lưu được.";return}
+  const body={};for(const [k,s] of Object.entries(F))body[k]=$(s).value.trim();
+  if(!body.name){dshow("info");$("#saveMsg").textContent="Cần nhập tên doanh nghiệp.";$("#eName").focus();return}
+  if(!body.prov){dshow("info");$("#saveMsg").textContent="Cần chọn tỉnh/thành phố.";$("#eProv").focus();return}
+  if(!body.sector){dshow("info");$("#saveMsg").textContent="Cần chọn ngành.";$("#eSector").focus();return}
+  if(body.status==="Đủ thông tin liên lạc"&&!personal(body)){dshow("info");$("#saveMsg").textContent="Trạng thái “Đủ thông tin liên lạc” cần tên người cụ thể và SĐT di động hoặc Zalo cá nhân của họ. Số tổng đài, số bàn, Zalo OA không tính.";$("#eContact").focus();return}
+  if(!cur&&!dupOK){const d=findDup(body);if(d){dupOK=true;$("#saveMsg").textContent=`Có thể trùng với “${d.name}”. Kiểm tra lại, hoặc bấm Lưu lần nữa để vẫn thêm.`;return}}
+  saving=true;$("#saveBtn").disabled=true;$("#saveMsg").textContent="Đang lưu…";
+  try{
+    const now=new Date().toISOString();
+    const logNote=$("#lNote").value.trim(),res=$("#lRes").value,by=$("#lBy").value.trim();
+    try{localStorage.setItem("crmBy",by)}catch(x){}
+    if(cur){
+      const old=C.get(cur)||{};
+      // a log is recorded if the user wrote a note, or changed the result from default
+      const doLog=$("#lOn").checked;
+      const d=$("#lDate").value||today();
+      if(doLog){await db.collection("logs").add({cid:cur,date:d,ch:$("#lCh").value,res,note:logNote,by,at:now});
+        if(!old.last||d>old.last)body.last=d}
+      body.updated=now;
+      const ownerChanged=(old.owner||"")!==body.owner;
+      if(ownerChanged)body.assignedAt=body.owner?today():"";
+      await db.doc("customers/"+cur).update(body);
+      if(ownerChanged)await db.collection("logs").add({cid:cur,date:today(),ch:"Phân công",res:body.owner?(old.owner?`Chuyển từ ${old.owner} sang ${body.owner}`:`Giao cho ${body.owner}`):`Bỏ phân công (trước: ${old.owner})`,note:"",by:"",at:now});
+    }else{
+      body.created=today();body.updated=now;body.last="";body.assignedAt=body.owner?today():"";
+      await db.collection("customers").add(body);
+    }
+    $("#dlg").close();
+  }catch(err){$("#saveMsg").textContent="Không lưu được: "+(err&&err.message||err)}
+  finally{saving=false;$("#saveBtn").disabled=false}
+});
+
+// ---- Supabase: đăng nhập, quyền, kho dữ liệu ----
+const SB_URL="https://nofwbwleegtlsgarobuf.supabase.co",SB_KEY="sb_publishable_6xfwwqmRJghkKUPukB9I7g_zQ2fxfP6";
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let ACC=null,ACCTS=[];
+function rid(){const a="abcdefghijklmnopqrstuvwxyz0123456789";return Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>a[b%36]).join("")}
+function makeDb(){
+  const cache={},subs={},loaded={};
+  const emit=t=>{const rows=[...(cache[t]||new Map()).values()];const snap={docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}};for(const f of subs[t]||[])f(snap)};
+  async function load(t){const out=[];for(let from=0;;from+=1000){const {data,error}=await sb.from(t).select("id,data").range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}
+    cache[t]=new Map(out.map(r=>[r.id,{id:r.id,data:r.data||{}}]));loaded[t]=true;emit(t)}
+  const api={
+    collection:t=>({
+      onSnapshot(cb,err){(subs[t]??=[]).push(cb);
+        if(!cache[t]){cache[t]=new Map();
+          sb.channel("crm-"+t).on("postgres_changes",{event:"*",schema:"public",table:t},p=>{
+            if(p.eventType==="DELETE"){if(p.old&&p.old.id)cache[t].delete(p.old.id)}else if(p.new&&p.new.id)cache[t].set(p.new.id,{id:p.new.id,data:p.new.data||{}});emit(t)})
+          .subscribe(st=>{if(st==="SUBSCRIBED"&&loaded[t])load(t).catch(()=>{})});
+          load(t).catch(e=>err&&err(e));
+        }else if(loaded[t])emit(t);
+        return ()=>{}},
+      async add(d){const id=rid();const {error}=await sb.from(t).insert({id,data:d});if(error)throw error;(cache[t]??=new Map()).set(id,{id,data:d});emit(t);return {id,delete:()=>api.doc(t+"/"+id).delete()}}
+    }),
+    doc:p=>{const [t,id]=p.split("/");return {
+      async update(patch){const {data,error}=await sb.rpc("crm_patch",{tbl:t,doc_id:id,patch});if(error)throw error;if(cache[t]){cache[t].set(id,{id,data});emit(t)}},
+      async delete(){const {error}=await sb.from(t).delete().eq("id",id);if(error)throw error;if(cache[t]){cache[t].delete(id);emit(t)}}
+    }}
+  };
+  return api}
+// Một tài khoản chung cho cả nhóm: chỉ hỏi mật khẩu
+const SHARED_EMAIL="nhomtuvan@ahp-crm.app";
+async function crmLogin(){
+  if(!sb){msg("Không tải được thư viện kết nối dữ liệu. Kiểm tra mạng rồi tải lại trang.",1);return null}
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)return makeDb();
+  $("#auth").hidden=false;setTimeout(()=>$("#aPass").focus(),0);
+  return new Promise(resolve=>{
+    $("#aForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("#aPass").value;
+      if(!pw){$("#aMsg").textContent="Nhập mật khẩu.";return}
+      $("#aGo").disabled=true;$("#aMsg").classList.remove("err");$("#aMsg").textContent="Đang kiểm tra…";
+      const {error}=await sb.auth.signInWithPassword({email:SHARED_EMAIL,password:pw});
+      $("#aGo").disabled=false;
+      if(error){$("#aMsg").classList.add("err");$("#aMsg").textContent=/invalid/i.test(error.message)?"Mật khẩu không đúng.":"Không đăng nhập được: "+error.message;return}
+      $("#auth").hidden=true;resolve(makeDb())})})}
+$("#logoutBtn").onclick=async()=>{try{await sb.auth.signOut()}catch(x){}location.reload()};
+
+// data
+(async()=>{
+  const timer=setTimeout(()=>{if(!gotC)msg("Chưa kết nối được kho dữ liệu. Dữ liệu sẽ hiện khi kết nối lại.",1)},10000);
+  db=await crmLogin();
+  if(!db){clearTimeout(timer);return}
+  db.collection("customers").onSnapshot(s=>{C=new Map(s.docs.map(d=>[d.id,d.data()]));LH=[];for(const [id,c] of C)for(const h of (Array.isArray(c.hist)?c.hist:[]))LH.push({cid:id,date:String(h.date||""),ch:h.ch,res:h.res,by:h.by,note:""});mergeL();if(!s.metadata.fromCache){gotC=true;clearTimeout(timer)}
+    msg(gotC&&!C.size?"Chưa có khách hàng nào. Bấm “Thêm khách hàng” để bắt đầu.":gotC?"":"Đang đồng bộ…");render()},
+    err=>{clearTimeout(timer);msg("Lỗi đọc dữ liệu: "+(err.message||err.code),1)});
+  db.collection("team").onSnapshot(s=>{T=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err=>msg("Lỗi đọc nhóm tư vấn: "+(err.message||err.code),1));
+  db.collection("logs").onSnapshot(s=>{LN=s.docs.map(d=>({id:d.id,...d.data()}));mergeL();gotL=true;render()},err=>msg("Lỗi đọc nhật ký: "+(err.message||err.code),1));
+})();
+}
+</script>
+<script>
+{
+const $h=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function helpDates(){
+  const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const items=[...document.querySelectorAll("#calList .ci[data-md]")].map(el=>{
+    const [m,d]=el.dataset.md.split("-").map(Number);
+    let dt=new Date(t0.getFullYear(),m-1,d);if(dt<t0)dt=new Date(t0.getFullYear()+1,m-1,d);
+    const days=Math.round((dt-t0)/864e5);
+    return {el,dt,days,title:el.querySelector("strong").textContent};
+  }).sort((a,b)=>a.dt-b.dt);
+  for(const it of items){it.el.classList.remove("next");it.el.querySelector(".left").textContent=it.days===0?"Hôm nay":"Còn "+it.days+" ngày"}
+  if(!items.length)return;
+  const n=items[0];n.el.classList.add("next");
+  $h("#hnD").textContent=pad(n.dt.getDate())+"/"+pad(n.dt.getMonth()+1)+"/"+n.dt.getFullYear();
+  $h("#hnT").textContent=n.title+" · "+(n.days===0?"hôm nay":"còn "+n.days+" ngày");
+  const s=$h("#hnS");s.textContent="";
+  for(const it of items.slice(1,3)){const r=document.createElement("span");r.textContent="Tiếp theo: "+pad(it.dt.getDate())+"/"+pad(it.dt.getMonth()+1)+" · "+it.title;s.append(r)}
+}
+helpDates();
+document.querySelector('nav [data-v="help"]')?.addEventListener("click",helpDates);
+for(const b of document.querySelectorAll("[data-jump]"))b.addEventListener("click",()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+$h("#cpBtn")?.addEventListener("click",async()=>{const m=$h("#cpMsg");try{await navigator.clipboard.writeText($h("#zTpl").textContent);m.textContent="Đã sao chép"}catch(e){m.textContent="Không sao chép được, hãy bôi đen để chép"}m.hidden=false;setTimeout(()=>m.hidden=true,2500)});
+}
+</script>
+</body>
+</html>
