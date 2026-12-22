@@ -777,7 +777,7 @@ function render(){
   const have=new Set(arr.map(([,c])=>c.prov).filter(Boolean));const provs=PROVS.filter(p=>have.has(p)).concat([...have].filter(p=>!PROVS.includes(p)));
   const owners=[...new Set(members().concat(arr.map(([,c])=>c.owner).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"vi"));
   fillSel("#fP",provs);fillSel("#fO",owners,1);
-  renderList();renderFunnel(arr,t);renderLog();renderTeam(arr,t);
+  renderList();renderFunnel(arr,t);renderLog();renderTeam(all,t);
 }
 function fillSel(sel,vals,keep){const s=$(sel),v=s.value,base=keep?2:1;while(s.options.length>base)s.remove(base);for(const x of vals){const o=document.createElement("option");o.textContent=x;s.append(o)}s.value=v}
 
@@ -831,6 +831,7 @@ function renderLog(){if($("#dlg").open&&cur)renderHist();
   $("#logList").innerHTML=s.map(l=>{const c=C.get(l.cid);return `<div class="log"><time>${esc(vn(l.date))}</time><div><a href="#" data-open="${esc(l.cid)}">${esc(c?c.name:"(đã xóa)")}</a> <span class="note">· ${esc(l.ch||"")}${l.by?" · "+esc(l.by):""}</span><div>${esc(l.res)}${l.note?" — "+esc(l.note):""}</div></div></div>`}).join("")||`<div class="empty">Chưa có lượt liên hệ nào.</div>`;
 }
 
+// luôn nhận toàn bộ khách: tab này so sánh cả nhóm, không lọc theo ô "Tôi là"
 function renderTeam(arr,t){
   $("#stageLegend").innerHTML=STAGES.concat("Mất deal").map(s=>`<span><b style="background:${SCOL[s]}"></b>${esc(s)}</span>`).join("");
   const w7=addDays(t,-7),names=members();
@@ -907,15 +908,22 @@ document.addEventListener("click",e=>{if(e.target.matches("input[type=checkbox]"
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-open]"))openC(e.target.dataset.open)});
 $("#addBtn").onclick=()=>openC(null);
 let nextTouched=false,dupOK=false;
+// base: giá trị trên form lúc mở, để khi lưu chỉ gửi ô đã sửa. auto: các ô do gợi ý tự điền, để trả lại khi đổi kết quả hoặc bỏ ghi
+let base={},auto={};
+const formVals=()=>{const b={};for(const [k,s] of Object.entries(F))b[k]=$(s).value.trim();return b};
+function setAuto(s,v){auto[s]={from:$(s).value,to:v};$(s).value=v}
+function undoAuto(){for(const [s,a] of Object.entries(auto))if($(s).value===a.to)$(s).value=a.from;auto={}}
 const RESMAP={"Đã trao đổi":[3,"Đã liên lạc"],"Không nghe máy":[1,""],"Hẹn gọi lại":[2,""],"Đã gửi tài liệu":[3,"Đã liên lạc"],"Đã gửi báo giá":[5,"Đã báo giá"],"Từ chối / không nhu cầu":[30,""],"Xin được đầu mối mới":[1,"Đủ thông tin liên lạc"]};
 function hint(){const st=$("#eStatus").value,nd=$("#eNextDate").value;$("#schedHint").textContent=(st==="Chốt"||st==="Mất deal")?"":nd?`Khách sẽ lên hàng đợi ngày ${vn(nd)}.`:"Chưa có lịch hẹn: khách đang mở nên có ngày hẹn tiếp theo.";}
-function suggest(){if(!cur)return;$("#lOn").checked=true;const r=RESMAP[$("#lRes").value];if(!r)return;const c=C.get(cur)||{};
-  if(!nextTouched&&isOpen({status:$("#eStatus").value})){$("#eNextDate").value=addDays($("#lDate").value||today(),r[0]);if(!$("#eNext").value||$("#eNext").dataset.auto){$("#eNext").value=$("#lRes").value==="Từ chối / không nhu cầu"?"Liên hệ lại sau 1 tháng":$("#lRes").value==="Đã gửi báo giá"?"Hỏi phản hồi báo giá":"Gọi lại";$("#eNext").dataset.auto="1"}}
-  if(r[1]){const a=STAGES.indexOf($("#eStatus").value),b=STAGES.indexOf(r[1]);if(a>=0&&b>a)$("#eStatus").value=r[1]}
+function suggest(){if(!cur)return;$("#lOn").checked=true;undoAuto();const res=$("#lRes").value,r=RESMAP[res];if(!r){hint();return}
+  if(!nextTouched&&isOpen({status:$("#eStatus").value})){setAuto("#eNextDate",addDays($("#lDate").value||today(),r[0]));
+    if(!$("#eNext").value)setAuto("#eNext",res==="Từ chối / không nhu cầu"?"Liên hệ lại sau 1 tháng":res==="Đã gửi báo giá"?"Hỏi phản hồi báo giá":"Gọi lại")}
+  if(r[1]){const a=STAGES.indexOf($("#eStatus").value),b=STAGES.indexOf(r[1]);if(a>=0&&b>a)setAuto("#eStatus",r[1])}
   hint()}
-["#lRes","#lCh"].forEach(s=>$(s).addEventListener("change",suggest));$("#lNote").addEventListener("input",()=>{$("#lOn").checked=true});
-$("#eNextDate").addEventListener("input",()=>{nextTouched=true;hint()});$("#eStatus").addEventListener("change",hint);$("#eNext").addEventListener("input",()=>delete $("#eNext").dataset.auto);
-$("#qd").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=+b.dataset.d;$("#eNextDate").value=d<0?"":addDays(today(),d);nextTouched=true;hint()});
+["#lRes","#lCh"].forEach(s=>$(s).addEventListener("change",suggest));$("#lNote").addEventListener("input",()=>{if(!$("#lOn").checked)suggest()});
+$("#lOn").addEventListener("change",()=>{if($("#lOn").checked)suggest();else{undoAuto();hint()}});
+$("#eNextDate").addEventListener("input",()=>{nextTouched=true;delete auto["#eNextDate"];hint()});$("#eStatus").addEventListener("change",()=>{delete auto["#eStatus"];hint()});$("#eNext").addEventListener("input",()=>delete auto["#eNext"]);
+$("#qd").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=+b.dataset.d;$("#eNextDate").value=d<0?"":addDays(today(),d);nextTouched=true;delete auto["#eNextDate"];hint()});
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/\b(cong ty|cty|ctcp|tnhh|co phan|mot thanh vien|mtv|viet nam|vn)\b/g,"").replace(/[^a-z0-9]/g,"");
 function findDup(b){const n=norm(b.name),ph=zalo(b.phone);for(const [id,c] of C){const m=norm(c.name);if(n.length>4&&m&&(m===n||m.includes(n)||n.includes(m)))return c;if(ph&&zalo(c.phone)===ph)return c}return null}
 const F={name:"#eName",prov:"#eProv",sector:"#eSector",sectorDetail:"#eSectorDetail",process:"#eProcess",seu:"#eSeu",contact:"#eContact",role:"#eRole",phone:"#ePhone",email:"#eEmail",src:"#eSrc",need:"#eNeed",note:"#eNote",status:"#eStatus",temp:"#eTemp",next:"#eNext",nextDate:"#eNextDate",owner:"#eOwner"};
@@ -947,7 +955,7 @@ function openC(id,focusCall,tab){
   $("#lDate").value=today();$("#lRes").selectedIndex=0;$("#lCh").selectedIndex=0;$("#lNote").value="";
   let lastBy="";try{lastBy=localStorage.getItem("crmBy")||""}catch(e){}
   personSel("#lBy",ME()||lastBy||c.owner||"","— Chọn người tư vấn —");
-  $("#lOn").checked=!!focusCall;nextTouched=false;hint();dupOK=false;$("#saveMsg").textContent="";
+  $("#lOn").checked=!!focusCall;nextTouched=false;auto={};base=formVals();if(focusCall)suggest();else hint();dupOK=false;$("#saveMsg").textContent="";
   // tabs: new customer → info first, no call log, no history
   $("#callBox").hidden=!id;$("#dt-hist").hidden=!id;$("#recent").hidden=!id;
   $("#dt-log").firstChild.textContent=id?"Ghi nhận liên hệ":"Giai đoạn & phân công";
@@ -979,11 +987,14 @@ let saving=false;
 $("#frm").addEventListener("submit",async e=>{
   e.preventDefault(); if(saving)return;
   if(!db){$("#saveMsg").textContent="Chưa kết nối được dữ liệu, không lưu được.";return}
-  const body={};for(const [k,s] of Object.entries(F))body[k]=$(s).value.trim();
+  let body=formVals();
   if(!body.name){dshow("info");$("#saveMsg").textContent="Cần nhập tên doanh nghiệp.";$("#eName").focus();return}
   if(!body.prov){dshow("info");$("#saveMsg").textContent="Cần chọn tỉnh/thành phố.";$("#eProv").focus();return}
   if(!body.sector){dshow("info");$("#saveMsg").textContent="Cần chọn ngành.";$("#eSector").focus();return}
-  if(body.status==="Đủ thông tin liên lạc"&&!personal(body)){dshow("info");$("#saveMsg").textContent="Trạng thái “Đủ thông tin liên lạc” cần tên người cụ thể và SĐT di động hoặc Zalo cá nhân của họ. Số tổng đài, số bàn, Zalo OA không tính.";$("#eContact").focus();return}
+  // sửa khách cũ: chỉ giữ ô đã đổi so với lúc mở, để không ghi đè phần người khác vừa lưu
+  const changed=cur?Object.fromEntries(Object.entries(body).filter(([k,v])=>v!==base[k])):body;
+  const merged=cur?{...C.get(cur),...changed}:body;
+  if(merged.status==="Đủ thông tin liên lạc"&&!personal(merged)){dshow("info");$("#saveMsg").textContent="Trạng thái “Đủ thông tin liên lạc” cần tên người cụ thể và SĐT di động hoặc Zalo cá nhân của họ. Số tổng đài, số bàn, Zalo OA không tính.";$("#eContact").focus();return}
   if(!cur&&!dupOK){const d=findDup(body);if(d){dupOK=true;$("#saveMsg").textContent=`Có thể trùng với “${d.name}”. Kiểm tra lại, hoặc bấm Lưu lần nữa để vẫn thêm.`;return}}
   saving=true;$("#saveBtn").disabled=true;$("#saveMsg").textContent="Đang lưu…";
   try{
@@ -991,14 +1002,14 @@ $("#frm").addEventListener("submit",async e=>{
     const logNote=$("#lNote").value.trim(),res=$("#lRes").value,by=$("#lBy").value.trim();
     try{localStorage.setItem("crmBy",by)}catch(x){}
     if(cur){
-      const old=C.get(cur)||{};
+      const old=C.get(cur)||{};body=changed;
       // a log is recorded if the user wrote a note, or changed the result from default
       const doLog=$("#lOn").checked;
       const d=$("#lDate").value||today();
       if(doLog){await db.collection("logs").add({cid:cur,date:d,ch:$("#lCh").value,res,note:logNote,by,at:now});
         if(!old.last||d>old.last)body.last=d}
       body.updated=now;
-      const ownerChanged=(old.owner||"")!==body.owner;
+      const ownerChanged="owner" in body&&(old.owner||"")!==body.owner;
       if(ownerChanged)body.assignedAt=body.owner?today():"";
       await db.doc("customers/"+cur).update(body);
       if(ownerChanged)await db.collection("logs").add({cid:cur,date:today(),ch:"Phân công",res:body.owner?(old.owner?`Chuyển từ ${old.owner} sang ${body.owner}`:`Giao cho ${body.owner}`):`Bỏ phân công (trước: ${old.owner})`,note:"",by:"",at:now});
@@ -1054,7 +1065,7 @@ async function crmLogin(){
       $("#aGo").disabled=false;
       if(error){$("#aMsg").classList.add("err");$("#aMsg").textContent=/invalid/i.test(error.message)?"Mật khẩu không đúng.":"Không đăng nhập được: "+error.message;return}
       $("#auth").hidden=true;resolve(makeDb())})})}
-$("#logoutBtn").onclick=async()=>{try{await sb.auth.signOut()}catch(x){}location.reload()};
+$("#logoutBtn").onclick=async()=>{try{await sb.auth.signOut({scope:"local"})}catch(x){}location.reload()};
 
 // data
 (async()=>{
