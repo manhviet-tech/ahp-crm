@@ -329,6 +329,13 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
 .whoami .btn{min-height:36px;padding:0 12px;font-size:13px}
 .acct{font-size:13px;color:var(--mute)}
 .acct b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags .chip{font-weight:500;color:var(--mute)}
+.stop{padding:8px 10px;border-radius:8px;background:var(--coralBg);font-size:14px}
+.stop button{background:none;border:0;padding:0;font:600 14px Inter,sans-serif;color:inherit;text-decoration:underline;cursor:pointer}
+.g4{display:grid;grid-template-columns:1.6fr .8fr .8fr 1.2fr;gap:12px}
+@media(max-width:700px){.g4{grid-template-columns:1fr 1fr}}
+.filters{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.filters .q{grid-column:span 2}
 .is-member .admin-only{display:none!important}
 #me:disabled{opacity:1}
 </style>
@@ -367,6 +374,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
     <div class="secH"><h2 id="qTitle">Cần liên hệ</h2><span class="note" id="qWho"></span></div>
     <div class="chips" id="qChips" role="group" aria-label="Lọc hàng đợi"></div>
     <div id="qDue" class="qgrid"></div>
+    <details class="lane" id="qWaitBox" hidden><summary><span>Chờ lượt sau</span><span class="note" id="qWaitN"></span></summary><div class="scroll"><table class="stack"><thead><tr><th>Doanh nghiệp</th><th>Vì sao cần gọi</th><th>Ưu tiên</th><th>Người tư vấn</th></tr></thead><tbody id="qWait"></tbody></table></div></details>
     <div class="secH"><h2>Sắp tới (7 ngày)</h2></div>
     <div id="qSoon" class="qgrid"></div>
   </section>
@@ -379,6 +387,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
       <label>Tỉnh/TP<select id="fP"><option value="">Tất cả</option></select></label>
       <label>Ngành<select id="fN"><option value="">Tất cả</option></select></label>
       <label>Người tư vấn<select id="fO"><option value="">Tất cả</option><option value="-">Chưa giao</option></select></label>
+      <label>Dịch vụ<select id="fV"><option value="">Tất cả</option></select></label>
     </div>
     <div class="secH"><span class="note" id="listCount"></span><span class="note">Bấm vào dòng để xem và ghi cuộc gọi</span></div>
     <div class="bulk admin-only" id="listBar" hidden><span id="listSel"></span><select id="listTo" aria-label="Giao cho"></select><button class="btn" type="button" id="listGo">Giao / chuyển người</button><button class="btn" type="button" id="listClear">Bỏ chọn</button><span id="listMsg"></span></div>
@@ -387,6 +396,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
 
   <section id="v-funnel" class="sec" hidden>
     <div class="charts">
+      <div style="grid-column:1/-1"><h2 style="font-size:20px;margin-bottom:14px">Theo dịch vụ</h2><div class="scroll"><table class="stack"><thead id="cSvcH"></thead><tbody id="cSvc"></tbody></table></div></div>
       <div><h2 style="font-size:20px;margin-bottom:14px">Phễu theo trạng thái</h2><div id="cStatus" class="bars"></div></div>
       <div><h2 style="font-size:20px;margin-bottom:14px">Mức độ tiềm năng</h2><div id="cTemp" class="bars"></div></div>
       <div><h2 style="font-size:20px;margin-bottom:14px">Lượt liên hệ theo tuần (12 tuần)</h2><div id="cWeek" class="bars"></div></div>
@@ -398,9 +408,9 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
 
   <section id="v-team" class="sec" hidden>
     <div class="secH"><h2>Tiến độ theo người tư vấn</h2><button class="btn admin-only" type="button" id="addTeamBtn2">+ Thêm người tư vấn</button></div>
-    <div class="rule"><strong>Quy ước chăm sóc:</strong> liên hệ khách trong 2 ngày kể từ khi nhận; khách đang mở luôn có lịch hẹn tiếp theo. Khách vi phạm sẽ tự lên hàng đợi của người phụ trách.</div>
+    <div class="rule"><strong>Quy ước chăm sóc:</strong> liên hệ khách trong 2 ngày kể từ khi nhận; khách đang mở luôn có lịch hẹn tiếp theo. Khách vi phạm sẽ tự lên hàng đợi của người phụ trách. Mỗi người có tối đa <b class="capN"></b> khách mỗi ngày; lịch đã hẹn với khách luôn hiện đủ. Phần còn lại chờ lượt sau.</div>
     <div class="legend" id="stageLegend"></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Người tư vấn</th><th>Được giao</th><th>Giai đoạn khách</th><th>Cần gọi</th><th>Chưa liên hệ sau khi giao</th><th>Không có lịch hẹn</th><th>Liên hệ 7 ngày</th><th>Báo giá / Chốt</th></tr></thead><tbody id="teamTbl"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Người tư vấn</th><th>Được giao</th><th>Giai đoạn khách</th><th>Cần gọi hôm nay</th><th>Chưa liên hệ sau khi giao</th><th>Không có lịch hẹn</th><th>Liên hệ 7 ngày</th><th>Báo giá / Chốt</th></tr></thead><tbody id="teamTbl"></tbody></table></div>
 
     <div class="secH"><h2>Khách chưa giao</h2><span class="note" id="poolCount"></span></div>
     <div class="bulk admin-only" id="poolBar"><span id="poolSel">Chọn khách bên dưới rồi giao cho người tư vấn</span><select id="poolTo" aria-label="Giao cho"></select><button class="btn" type="button" id="poolGo">Giao khách đã chọn</button><span id="poolMsg"></span></div>
@@ -457,7 +467,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
         <div class="fs" style="--sc:#6fa898"><h3>Đã liên lạc</h3><p>Ngay trong ngày gửi qua Zalo: hồ sơ năng lực kiểm toán năng lượng và tóm tắt Thông tư 64/2026. Hẹn ngày gọi lại cụ thể.</p><div class="go">Ghi <b>Đã gửi tài liệu</b>; luôn có lịch hẹn tiếp theo</div></div>
         <div class="fs" style="--sc:#2f8a74"><h3>Đang tư vấn</h3><p>Khai thác theo bộ câu hỏi bên dưới. Ghi <b>Quy trình sản xuất</b> và <b>Các SEU chính</b> vào hồ sơ khách. Đề xuất khảo sát hiện trường.</p><div class="go">Chuyển tiếp khi khách <b>đồng ý nhận báo giá</b></div></div>
         <div class="fs" style="--sc:#00463c"><h3>Đã báo giá</h3><p>Gửi báo giá đã được duyệt đơn giá, kèm phạm vi và tiến độ. Theo dõi sát, xử lý từ chối, xác nhận người ra quyết định.</p><div class="go">Ghi <b>Đã gửi báo giá</b>; dashboard tự hẹn lại sau 5 ngày</div></div>
-        <div class="fs" style="--sc:#00a05a"><h3>Chốt</h3><p>Bàn giao cho nhóm kỹ thuật. Ghi vào ghi chú: năm kiểm toán và kỳ tiếp theo (+3 năm) để chăm sóc lại, cùng dịch vụ mô hình quản lý năng lượng.</p><div class="go">Khách mất: chọn <b>Mất deal</b> và ghi rõ lý do</div></div>
+        <div class="fs" style="--sc:#00a05a"><h3>Chốt</h3><p>Bàn giao cho nhóm kỹ thuật. Ở tab <b>Dịch vụ</b> của khách, chọn “AHP đã làm” và điền năm: trang tự tính kỳ tiếp theo và nhắc chăm sóc lại.</p><div class="go">Khách mất: chọn <b>Mất deal</b> và ghi rõ lý do</div></div>
       </div>
     </div>
 
@@ -484,7 +494,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
     <div class="hs" id="h-obj">
       <div class="secH"><h2>Xử lý từ chối thường gặp</h2></div>
       <div class="objs">
-        <div class="ob"><h3>Bên em làm kiểm toán rồi</h3><p>Hỏi năm thực hiện và đơn vị đã làm. Kiểm toán là nghĩa vụ 3 năm một lần, nên đây là khách của kỳ tiếp theo. Gợi mở thêm: việc áp dụng mô hình quản lý năng lượng nay phải báo cáo hằng năm, chưa áp dụng sẽ bị đưa vào diện kiểm tra.</p><p class="rec">Ghi chú: năm kiểm toán, đơn vị cũ, kỳ tiếp theo. Hẹn lại trước kỳ khoảng 6 tháng.</p></div>
+        <div class="ob"><h3>Bên em làm kiểm toán rồi</h3><p>Hỏi năm thực hiện và đơn vị đã làm. Kiểm toán là nghĩa vụ 3 năm một lần, nên đây là khách của kỳ tiếp theo. Gợi mở thêm: việc áp dụng mô hình quản lý năng lượng nay phải báo cáo hằng năm, chưa áp dụng sẽ bị đưa vào diện kiểm tra.</p><p class="rec">Tab Dịch vụ: chọn “Đơn vị khác đã làm”, điền năm và tên đơn vị. Trang tự nhắc trước kỳ 6 tháng.</p></div>
         <div class="ob"><h3>Bên em không thuộc diện trọng điểm</h3><p>Danh sách do UBND tỉnh ban hành hằng năm, trước 31/3, nên có thể thay đổi theo mức tiêu thụ. Đề nghị cùng kiểm tra danh sách năm nay; cơ sở mới vào danh sách chỉ có 1 năm để hoàn thành kiểm toán.</p><p class="rec">Ghi chú: mức tiêu thụ ước tính; hẹn lại sau khi có danh sách mới.</p></div>
         <div class="ob"><h3>Chi phí cao, chưa có ngân sách</h3><p>Kiểm toán là nghĩa vụ bắt buộc 3 năm một lần. Báo cáo phải kèm phân tích hiệu quả đầu tư và có cả nhóm giải pháp không cần chi phí đầu tư, nên khách thấy được lợi ích tiết kiệm. Hỏi thời điểm lập ngân sách năm sau.</p><p class="rec">Ghi chú: thời điểm duyệt ngân sách, người duyệt.</p></div>
         <div class="ob"><h3>Gửi email đi, khi nào cần sẽ liên hệ</h3><p>Đồng ý gửi, nhưng xin Zalo để gửi bản nhẹ và hỏi một câu khai thác: năm kiểm toán gần nhất. Chốt ngày gọi lại sau khi khách đọc tài liệu.</p><p class="rec">Ghi kết quả: Đã gửi tài liệu.</p></div>
@@ -576,6 +586,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
     <div class="dtabs" role="tablist" aria-label="Hồ sơ khách hàng">
       <button type="button" role="tab" data-dt="log" id="dt-log" aria-selected="true">Ghi nhận liên hệ</button>
       <button type="button" role="tab" data-dt="info" id="dt-info" aria-selected="false">Thông tin doanh nghiệp</button>
+      <button type="button" role="tab" data-dt="svc" id="dt-svc" aria-selected="false">Dịch vụ</button>
       <button type="button" role="tab" data-dt="hist" id="dt-hist" aria-selected="false">Lịch sử liên hệ <b id="histN"></b></button>
     </div>
   </div>
@@ -632,6 +643,10 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
       <fieldset><legend>Ghi chú chung</legend>
         <textarea id="eNote" aria-label="Ghi chú chung" placeholder="Đặc điểm doanh nghiệp, lưu ý khi làm việc"></textarea>
       </fieldset>
+    </section>
+    <section class="dp" id="dp-svc" role="tabpanel" aria-labelledby="dt-svc" hidden>
+      <p class="note" style="margin:0">Ghi từng dịch vụ khách đã làm hoặc đang cần. Khi điền năm làm gần nhất, trang tự tính kỳ sau và đưa khách lên hàng đợi trước hạn, kể cả khách đã Chốt hoặc Mất deal.</p>
+      <div id="svcBox" class="dp"></div>
     </section>
     <section class="dp" id="dp-hist" role="tabpanel" aria-labelledby="dt-hist" hidden>
       <div class="chips" id="hFilter" role="group" aria-label="Lọc lịch sử"></div>
@@ -708,9 +723,26 @@ tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
 try{const t=localStorage.getItem("crmTab");if(t&&$("#v-"+t))show(t)}catch(e){}
 
 const isOpen=c=>c.status!=="Chốt"&&c.status!=="Mất deal";
+// ---- dịch vụ: mỗi dịch vụ là một trường riêng của khách (svc_ktnl, svc_knk…) = {st,y,m,by,due}
+// due: hạn kỳ sau. lead: nhắc trước bao nhiêu ngày. next: tính hạn từ năm (y), tháng (m) làm gần nhất; null = không có chu kỳ cố định
+const GHG_VERIFIED=["Xi măng","Thép & kim loại","Nhiệt điện"];
+const SVC=[
+  {k:"ktnl",name:"Kiểm toán năng lượng",lead:180,next:(y,m)=>`${y+3}-${pad(m||1)}-01`,tip:"Bắt buộc 3 năm một lần. Không nhớ tháng thì để trống, trang tính từ tháng 1 cho chắc. Nhắc trước 6 tháng."},
+  {k:"knk",name:"Kiểm kê khí nhà kính",lead:120,next:(y,m,c)=>`${Math.max(2027,y%2?y+2:y+1)}-${GHG_VERIFIED.includes(c.sector)?"12-01":"03-31"}`,tip:"Hai năm một lần, năm lẻ: trước 31/3; riêng nhiệt điện, sắt thép, xi măng nộp báo cáo đã thẩm định trước 1/12. Sửa ngày nếu khách có hạn khác. Nhắc trước 4 tháng."},
+  {k:"gn",name:"Giảm nhẹ khí nhà kính",lead:120,next:y=>`${Math.max(2027,y+1)}-03-31`,tip:"Cơ sở thuộc diện kiểm kê nộp báo cáo giảm nhẹ hằng năm trước 31/3, từ năm 2027. Nhắc trước 4 tháng."},
+  {k:"qlnl",name:"Mô hình quản lý năng lượng",lead:60,next:null,tip:"Không có chu kỳ cố định. Muốn được nhắc thì điền ngày ở ô Kỳ sau; trang nhắc trước 2 tháng."},
+  {k:"bess",name:"BESS / giải pháp tiết kiệm",lead:60,next:null,tip:"Không có chu kỳ cố định. Muốn được nhắc thì điền ngày ở ô Kỳ sau; trang nhắc trước 2 tháng."}];
+const SVST=["Có nhu cầu","Đang tư vấn","Đã báo giá","AHP đang làm","AHP đã làm","Đơn vị khác đã làm","Không có nhu cầu"];
+const svcOf=(c,k)=>c["svc_"+k]||{};
+// dịch vụ sắp đến kỳ (hoặc quá kỳ) gần nhất của khách
+function renewal(c,t){let b=null;for(const s of SVC){const v=svcOf(c,s.k);if(!v.due||v.st==="Không có nhu cầu"||v.st==="AHP đang làm")continue;
+    if(t>=addDays(v.due,-s.lead)&&(!b||v.due<b.due))b={name:s.name,due:v.due}}return b}
+const RENEW_REST=14;
 function needsCall(c,t){
-  if(!isOpen(c))return null;
+  if(!isOpen(c)&&!renewal(c,t))return null;
+  if(!isOpen(c)&&!(c.nextDate&&c.nextDate<=t&&c.nextDate>(c.last||""))){if(c.nextDate&&c.nextDate>t)return null;return renewCall(c,t)}
   if(c.nextDate&&c.nextDate<=t)return {late:c.nextDate<t,kind:c.nextDate<t?"over":"today",why:c.next||"Đến hẹn liên hệ",date:c.nextDate};
+  {const n=c.nextDate?null:renewCall(c,t);if(n)return n}
   if(c.owner&&c.assignedAt&&!(c.last&&c.last>=c.assignedAt)){const d=days(c.assignedAt,t);if(d>=2)return {late:true,kind:"untouched",why:`Đã nhận ${d} ngày, chưa liên hệ lần nào`,date:c.assignedAt};
     return {late:false,kind:"fresh",why:`Mới được giao${d?" hôm qua":" hôm nay"}, cần liên hệ trong 2 ngày`,date:c.assignedAt}}
   if(!c.nextDate&&(c.temp==="Hot"||c.temp==="Warm"||c.status==="Đã báo giá"||c.status==="Đang tư vấn")){
@@ -718,7 +750,35 @@ function needsCall(c,t){
   }
   return null;
 }
-const KINDS={over:"Quá hạn",today:"Hôm nay",fresh:"Mới giao",untouched:"Chưa liên hệ sau giao",nosched:"Cần đặt lịch"};
+// nhắc kỳ sau; vừa liên hệ trong 14 ngày thì thôi nhắc
+function renewCall(c,t){const n=renewal(c,t);if(!n||(c.last&&days(c.last,t)<RENEW_REST))return null;
+  return {late:n.due<t,kind:"renew",why:`${n.name}: ${n.due<t?"đã quá kỳ":"đến kỳ"} ${vn(n.due)}`,date:n.due}}
+// ---- thứ tự ưu tiên và hạn mức mỗi ngày
+const CAP=15; // số khách mỗi người mỗi ngày
+document.querySelectorAll(".capN").forEach(e=>e.textContent=CAP);
+let sigC=new Map();
+// đọc ghi chú và lịch sử để biết khách từng hỏi báo giá, từng dự hội thảo hay đã có đơn vị khác
+function signals(){sigC=new Map();const by=new Map();for(const l of L)if(isCall(l))by.set(l.cid,(by.get(l.cid)||"")+" | "+(l.res||"")+" "+(l.note||""));
+  for(const [id,c] of C){const s=[c.note,c.need,by.get(id)].join(" | ");
+    sigC.set(id,{lost:/mất deal|đơn vị khác|đã có đơn vị|đơn vị cũ|không có nhu cầu|không quan tâm|từ chối/i.test(s),quote:/báo giá|khảo giá/i.test(s),
+      event:/^hội thảo/i.test(c.src||"")||/(dự|đăng ký|tham gia)( cả| tham gia)? (HT|hội thảo)/i.test(s)||/tích cực/i.test(s)})}}
+// số nhỏ gọi trước
+function prio(id,c,info){const g=sigC.get(id)||{};
+  const p=c.temp==="Hot"?[0,"Hot"]:c.temp==="Warm"?[1,"Warm"]:info.kind==="renew"?[2,"Sắp đến kỳ"]:c.status==="Đã báo giá"||c.status==="Đang tư vấn"?[3,c.status]:g.lost?[8,"Đã từ chối hoặc có đơn vị khác"]:c.temp==="Cold"?[7,"Cold"]:g.quote?[4,"Từng hỏi báo giá"]:g.event?[5,"Từng dự hội thảo hoặc tích cực"]:[6,""];
+  return {n:p[0]+(personal(c)?0:.5),why:p[1]}}
+const isAppt=i=>i.kind==="over"||i.kind==="today";
+// chia việc hôm nay theo từng người: lịch đã hẹn luôn hiện, còn chỗ mới lấy thêm khách theo ưu tiên; khách đã liên hệ hôm nay tính vào hạn mức
+function plan(all,t){const by=new Map(),done=new Map(),called=new Set(L.filter(l=>isCall(l)&&l.date===t).map(l=>l.cid));
+  for(const [id,c] of all){const o=c.owner||"";if(called.has(id))done.set(o,(done.get(o)||0)+1);const i=needsCall(c,t);if(!i)continue;const p=prio(id,c,i);i.p=p.n;i.tag=p.why;if(!by.has(o))by.set(o,[]);by.get(o).push([id,c,i])}
+  const now=[],wait=[],cmp=(a,b)=>(isAppt(b[2])-isAppt(a[2]))||a[2].p-b[2].p||String(a[2].date).localeCompare(String(b[2].date))||String(a[1].name).localeCompare(String(b[1].name),"vi")||(a[0]<b[0]?-1:1);
+  for(const [o,list] of by){list.sort(cmp);let left=o?CAP-(done.get(o)||0):Infinity;for(const x of list){if(isAppt(x[2])||left>0)now.push(x);else wait.push(x);left--}}
+  return {now:now.sort(cmp),wait:wait.sort(cmp),done,ids:new Set(now.map(x=>x[0]))}}
+// số lần "Không nghe máy" liên tiếp gần nhất, tính từ lúc có đầu mối/SĐT hiện tại
+const NOPICK=3;
+function noPick(id){const from=(C.get(id)||{}).contactAt||"";let n=0;
+  for(const l of LN.filter(l=>l.cid===id&&isCall(l)&&String(l.at||"")>from).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at||"").localeCompare(String(a.at||"")))){if(l.res!=="Không nghe máy")break;n++}return n}
+const FIND="Tìm số hoặc đầu mối khác";
+const KINDS={renew:"Sắp đến kỳ",over:"Quá hạn",today:"Hôm nay",fresh:"Mới giao",untouched:"Chưa liên hệ sau giao",nosched:"Cần đặt lịch"};
 let qk="all";
 // "Tôi là" lưu theo mã thành viên, nên đổi tên không làm mất lựa chọn
 let meLost=false;
@@ -740,13 +800,17 @@ function needsContact(from,to){const a=STAGES.indexOf(from||"Data mới"),b=STAG
 const rank=c=>({Hot:0,Warm:1,Cold:2}[c.temp]??3);
 const tl=c=>c.temp||"Chưa đánh giá";
 
+function svcChips(c){return SVC.map(s=>{const v=svcOf(c,s.k);return v.st||v.due?`<span class="chip">${esc(s.name)}: ${esc([v.st,v.y].filter(Boolean).join(" ")||"kỳ sau "+vn(v.due))}</span>`:""}).join("")}
 function card(id,c,info,t){
-  const due=!info?"":info.kind==="fresh"?`<span class="due">Nhận ${esc(vn(info.date))}</span>`:info.kind==="untouched"?`<span class="due late">Nhận ${esc(vn(info.date))}</span>`:info.kind==="nosched"?`<span class="due late">Liên hệ cuối ${esc(vn(info.date))}</span>`:info.late?`<span class="due late">Quá hạn · ${esc(vn(info.date))}</span>`:`<span class="due">Hẹn ${esc(vn(info.date))}</span>`;
+  const np=noPick(id),sv=svcChips(c);
+  const due=!info?"":info.kind==="renew"?`<span class="due ${info.late?"late":""}">Kỳ sau ${esc(vn(info.date))}</span>`:info.kind==="fresh"?`<span class="due">Nhận ${esc(vn(info.date))}</span>`:info.kind==="untouched"?`<span class="due late">Nhận ${esc(vn(info.date))}</span>`:info.kind==="nosched"?`<span class="due late">Liên hệ cuối ${esc(vn(info.date))}</span>`:info.late?`<span class="due late">Quá hạn · ${esc(vn(info.date))}</span>`:`<span class="due">Hẹn ${esc(vn(info.date))}</span>`;
   return `<article class="card ${info&&info.late?"over":""}">
    <div class="row">${info&&info.kind&&info.kind!=="today"&&info.kind!=="over"?`<span class="kind">${esc(KINDS[info.kind])}</span>`:""}<span class="chip t-${esc(c.temp)}">● ${esc(tl(c))}</span><span class="chip">${esc(c.status)}</span>${due}</div>
    <h3>${esc(c.name)}</h3>
    <div class="act">${esc(info?info.why:(c.next||"—"))}</div>
    <div class="meta"><span>${esc([c.contact,c.role].filter(Boolean).join(" · ")||"Chưa có đầu mối")}</span><span class="phone">${esc(c.phone||"Chưa có SĐT")}</span></div>${personal(c)?"":`<div class="note"><span class="warnTxt">Chưa có tên và SĐT di động/Zalo của người phụ trách</span> · gọi tổng đài để xin, không chào dịch vụ qua tổng đài</div>`}
+   ${np>=NOPICK?`<div class="stop">Không nghe máy ${np} lần liên tiếp. Tìm số hoặc đầu mối khác trước khi gọi tiếp. <button type="button" data-find="1">Xem cách tìm</button></div>`:""}
+   ${sv||(info&&info.tag&&info.kind!=="renew"&&info.p>=4)?`<div class="tags">${info&&info.tag&&info.kind!=="renew"&&info.p>=4?`<span class="chip">${esc(info.tag)}</span>`:""}${sv}</div>`:""}
    <div class="note">Liên hệ gần nhất: ${esc(vn(c.last))}${c.owner?" · Tư vấn: "+esc(c.owner):" · <span class='warnTxt'>Chưa giao</span>"}</div>
    <div class="row"><button class="btn pri" type="button" data-open="${esc(id)}" data-call="1">Ghi cuộc gọi</button><button class="btn" type="button" data-open="${esc(id)}" data-tab="info">Hồ sơ</button>${zalo(c.phone)?`<a class="btn" href="https://zalo.me/${zalo(c.phone)}" target="_blank" rel="noopener">Zalo</a>`:""}</div>
    <div class="quick"><span class="note" style="align-self:center">Ghi nhanh:</span><button class="btn" type="button" data-q="nopick" data-id="${esc(id)}">Không nghe máy</button><button class="btn" type="button" data-q="later" data-id="${esc(id)}">Hẹn gọi lại</button><button class="btn" type="button" data-q="sent" data-id="${esc(id)}">Đã gửi tài liệu</button></div>
@@ -761,20 +825,23 @@ function render(){
    $("#me").value=me?(act.find(([,m])=>m.name===me)||[""])[0]:"";$("#me").disabled=!!(ACC&&ACC.role!=="admin");}
   if(meLost){meLost=false;toast("Tên của bạn trong nhóm đã được đổi hoặc không còn. Hãy chọn lại tên ở ô “Tôi là”.")}
   const arr=me?all.filter(([,c])=>c.owner===me):all;
-  const due=arr.map(([id,c])=>[id,c,needsCall(c,t)]).filter(x=>x[2]).sort((a,b)=>(b[2].late-a[2].late)||rank(a[1])-rank(b[1])||String(a[2].date).localeCompare(String(b[2].date)));
+  signals();const pl=plan(arr,t),due=pl.now;
   const soon=arr.filter(([,c])=>c.nextDate&&c.nextDate>t&&c.nextDate<=addDays(t,7)&&isOpen(c)).sort((a,b)=>a[1].nextDate.localeCompare(b[1].nextDate));
-  $("#kDue").textContent=due.length;$("#tabCnt").textContent=due.length;$("#tabCnt").hidden=!due.length;$("#kDueL").textContent=me?"Việc của tôi cần làm":"Cần gọi đến hôm nay";
+  $("#kDue").textContent=due.length;$("#tabCnt").textContent=due.length;$("#tabCnt").hidden=!due.length;$("#kDueL").textContent=me?"Việc của tôi hôm nay":"Cần gọi hôm nay";
   $("#kHot").textContent=arr.filter(([,c])=>(c.temp==="Hot"||c.temp==="Warm")&&isOpen(c)).length;
   $("#kQuote").textContent=arr.filter(([,c])=>c.status==="Đang tư vấn"||c.status==="Đã báo giá").length;
   const wk=addDays(t,-7);$("#kWeek").textContent=L.filter(l=>isCall(l)&&l.date>wk&&l.date<=t&&(!me||l.by===me)).length;
   $("#kAll").textContent=arr.length;
   $("#qTitle").textContent=me?`Việc của ${me}`:"Cần liên hệ (toàn nhóm)";
-  $("#qWho").textContent=me?"Chỉ hiện khách được giao cho bạn. Chọn “Quản lý” ở ô Tôi là để xem toàn nhóm.":"Đến hẹn, quá hẹn, nhận khách quá 2 ngày chưa gọi, và khách nóng chưa có lịch hẹn.";
+  $("#qWho").textContent=me?"Chỉ hiện khách được giao cho bạn. Chọn “Quản lý” ở ô Tôi là để xem toàn nhóm.":"Lịch đã hẹn trước, rồi đến khách sắp đến kỳ, khách từng hỏi báo giá, từng dự hội thảo.";
+  $("#qWho").textContent+=me?` Đã liên hệ ${pl.done.get(me)||0}/${CAP} khách hôm nay.`:` Mỗi người tối đa ${CAP} khách mỗi ngày.`;
   const cnt=k=>k==="all"?due.length:due.filter(x=>x[2].kind===k).length;
   if(qk!=="all"&&!cnt(qk))qk="all";
-  $("#qChips").innerHTML=["all","over","today","fresh","untouched","nosched"].map(k=>`<button type="button" data-qk="${k}" aria-pressed="${qk===k}">${k==="all"?"Tất cả":KINDS[k]}<b>${cnt(k)}</b></button>`).join("");
+  $("#qChips").innerHTML=["all","over","today","renew","fresh","untouched","nosched"].map(k=>`<button type="button" data-qk="${k}" aria-pressed="${qk===k}">${k==="all"?"Tất cả":KINDS[k]}<b>${cnt(k)}</b></button>`).join("");
   const shown=qk==="all"?due:due.filter(x=>x[2].kind===qk);
-  $("#qDue").innerHTML=shown.length?shown.map(([id,c,i])=>card(id,c,i,t)).join(""):`<div class="empty">${me&&!arr.length?"Bạn chưa được giao khách nào. Người quản lý giao khách ở tab “Phân công & tiến độ”.":"Không còn việc đến hạn. Đặt lịch hẹn trong hồ sơ khách để hàng đợi tự lên."}</div>`;
+  $("#qDue").innerHTML=shown.length?shown.map(([id,c,i])=>card(id,c,i,t)).join(""):`<div class="empty">${pl.wait.length?`Đã đủ ${CAP} khách hôm nay. Muốn gọi thêm, mở “Chờ lượt sau” bên dưới.`:me&&!arr.length?"Bạn chưa được giao khách nào. Người quản lý giao khách ở tab “Phân công & tiến độ”.":"Không còn việc đến hạn. Đặt lịch hẹn trong hồ sơ khách để hàng đợi tự lên."}</div>`;
+  $("#qWaitBox").hidden=!pl.wait.length;$("#qWaitN").textContent=`${pl.wait.length} khách, tự lên hàng đợi những ngày tới`;
+  $("#qWait").innerHTML=pl.wait.map(([id,c,i])=>`<tr data-open="${esc(id)}" tabindex="0"><td><strong>${esc(c.name)}</strong><span class="sub">${esc([c.contact,c.phone].filter(Boolean).join(" · "))}</span></td><td>${esc(i.why)}</td><td>${esc(i.tag||"Bình thường")}</td><td>${esc(c.owner||"Chưa giao")}</td></tr>`).join("");
   $("#qSoon").innerHTML=soon.length?soon.map(([id,c])=>card(id,c,{late:false,why:c.next||"Liên hệ",date:c.nextDate},t)).join(""):`<div class="empty">Chưa có lịch hẹn trong 7 ngày tới.</div>`;
   // filter options
   const have=new Set(arr.map(([,c])=>c.prov).filter(Boolean));const provs=PROVS.filter(p=>have.has(p)).concat([...have].filter(p=>!PROVS.includes(p)));
@@ -785,16 +852,17 @@ function render(){
 function fillSel(sel,vals,keep){const s=$(sel),v=s.value,base=keep?2:1;while(s.options.length>base)s.remove(base);for(const x of vals){const o=document.createElement("option");o.textContent=x;s.append(o)}s.value=v}
 
 function renderList(){
-  const q=$("#fQ").value.trim().toLowerCase(),S=$("#fS").value,TP=$("#fT").value,P=$("#fP").value,N=$("#fN").value,O=$("#fO").value;
-  const rows=[...C.entries()].filter(([,c])=>(!S||c.status===S)&&(!TP||(TP==="_"?!c.temp:c.temp===TP))&&(!P||c.prov===P)&&(!N||c.sector===N)&&(!O||(O==="-"?!c.owner:c.owner===O))&&(!q||[c.name,c.contact,c.phone,c.sector,c.sectorDetail,c.prov,c.provOld,c.email,c.process,c.seu].join(" ").toLowerCase().includes(q)))
+  const q=$("#fQ").value.trim().toLowerCase(),S=$("#fS").value,TP=$("#fT").value,P=$("#fP").value,N=$("#fN").value,O=$("#fO").value,V=$("#fV").value,t=today();
+  const rows=[...C.entries()].filter(([,c])=>(!S||c.status===S)&&(!TP||(TP==="_"?!c.temp:c.temp===TP))&&(!P||c.prov===P)&&(!N||c.sector===N)&&(!O||(O==="-"?!c.owner:c.owner===O))&&(!V||(V==="due"?!!renewal(c,t):V==="none"?!SVC.some(s=>svcOf(c,s.k).st||svcOf(c,s.k).due):!!(svcOf(c,V).st||svcOf(c,V).due)))&&(!q||[c.name,c.contact,c.phone,c.sector,c.sectorDetail,c.prov,c.provOld,c.email,c.process,c.seu].join(" ").toLowerCase().includes(q)))
    .sort((a,b)=>rank(a[1])-rank(b[1])||String(b[1].last).localeCompare(String(a[1].last)));
   $("#listCount").textContent=`${rows.length} / ${C.size} doanh nghiệp`;
   for(const id of [...selL])if(!C.has(id))selL.delete(id);
   visL=new Set(rows.map(([id])=>id));bulkUI();
   $("#listAll").checked=rows.length>0&&rows.every(([id])=>selL.has(id));
-  $("#tb").innerHTML=rows.map(([id,c])=>`<tr data-open="${esc(id)}" tabindex="0"><td class="ck"><input type="checkbox" data-sl="${esc(id)}" ${selL.has(id)?"checked":""} aria-label="Chọn ${esc(c.name)}"></td><td><strong>${esc(c.name)}</strong><span class="sub">${esc([c.prov,c.sector].filter(Boolean).join(" · "))}</span></td><td>${stepper(c)}</td><td><span class="t-${esc(c.temp)}">● ${esc(tl(c))}</span></td><td>${esc(vn(c.last))}</td><td>${esc(c.next||"")}${c.nextDate?`<span class="sub">${esc(vn(c.nextDate))}</span>`:""}</td><td>${c.owner?esc(c.owner):'<span class="note">Chưa giao</span>'}${c.assignedAt?`<span class="sub">từ ${esc(vn(c.assignedAt))}</span>`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="note">Không có doanh nghiệp khớp bộ lọc.</td></tr>`;
+  $("#tb").innerHTML=rows.map(([id,c])=>`<tr data-open="${esc(id)}" tabindex="0"><td class="ck"><input type="checkbox" data-sl="${esc(id)}" ${selL.has(id)?"checked":""} aria-label="Chọn ${esc(c.name)}"></td><td><strong>${esc(c.name)}</strong><span class="sub">${esc([c.prov,c.sector].filter(Boolean).join(" · "))}</span><span class="tags">${svcChips(c)}</span></td><td>${stepper(c)}</td><td><span class="t-${esc(c.temp)}">● ${esc(tl(c))}</span></td><td>${esc(vn(c.last))}</td><td>${esc(c.next||"")}${c.nextDate?`<span class="sub">${esc(vn(c.nextDate))}</span>`:""}</td><td>${c.owner?esc(c.owner):'<span class="note">Chưa giao</span>'}${c.assignedAt?`<span class="sub">từ ${esc(vn(c.assignedAt))}</span>`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="note">Không có doanh nghiệp khớp bộ lọc.</td></tr>`;
 }
-["#fQ","#fS","#fT","#fP","#fN","#fO"].forEach(s=>$(s).addEventListener("input",renderList));
+$("#fV").insertAdjacentHTML("beforeend",SVC.map(s=>`<option value="${s.k}">${esc(s.name)}</option>`).join("")+`<option value="due">Sắp đến kỳ hoặc quá kỳ</option><option value="none">Chưa ghi dịch vụ</option>`);
+["#fQ","#fS","#fT","#fP","#fN","#fO","#fV"].forEach(s=>$(s).addEventListener("input",renderList));
 // chỉ giao khách đang hiện; khách đã tick mà bộ lọc ẩn thì vẫn giữ tick
 const pickedL=()=>[...selL].filter(id=>visL.has(id));
 function bulkUI(){const n=pickedL().length,hid=selL.size-n;$("#listBar").hidden=!selL.size;$("#listGo").disabled=!n;$("#listSel").textContent=`Đã chọn ${n} khách`+(hid?` · ${hid} khách đã chọn đang bị bộ lọc ẩn, sẽ không giao`:"");targetSel("#listTo","— Chọn người tư vấn —","Bỏ phân công (thu hồi khách)");
@@ -822,6 +890,8 @@ $("#poolGo").onclick=async()=>{const to=$("#poolTo").value;if(!to){$("#poolMsg")
 function bars(el,items,hotKey){const max=Math.max(1,...items.map(i=>i[1]));$(el).innerHTML=items.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i class="${k===hotKey?"hot":""}" style="width:${Math.max(v?2:0,v/max*100)}%"></i><b>${v}</b></div>`).join("")||`<p class="note">Chưa có dữ liệu.</p>`}
 function renderFunnel(arr,t){
   bars("#cStatus",STATUSES.map(s=>[s,arr.filter(([,c])=>c.status===s).length]),"Mất deal");
+  $("#cSvcH").innerHTML=`<tr><th>Dịch vụ</th>${SVST.map(s=>`<th>${esc(s)}</th>`).join("")}<th>Sắp đến kỳ</th></tr>`;
+  $("#cSvc").innerHTML=SVC.map(s=>`<tr style="cursor:default"><td><strong>${esc(s.name)}</strong></td>${SVST.map(x=>`<td class="num">${arr.filter(([,c])=>svcOf(c,s.k).st===x).length}</td>`).join("")}<td class="num">${arr.filter(([,c])=>renewal({["svc_"+s.k]:svcOf(c,s.k)},t)).length}</td></tr>`).join("");
   bars("#cTemp",["Hot","Warm","Cold","Chưa đánh giá"].map(s=>[s,arr.filter(([,c])=>tl(c)===s).length]),"Hot");
   const w=[];for(let i=11;i>=0;i--){const end=addDays(t,-7*i),st=addDays(end,-6);w.push([`${vn(st).slice(0,5)}–${vn(end).slice(0,5)}`,L.filter(l=>isCall(l)&&l.date>=st&&l.date<=end).length])}
   bars("#cWeek",w);
@@ -841,16 +911,17 @@ function renderLog(){if($("#dlg").open&&cur)renderHist();
 // luôn nhận toàn bộ khách: tab này so sánh cả nhóm, không lọc theo ô "Tôi là"
 function renderTeam(arr,t){
   $("#stageLegend").innerHTML=STAGES.concat("Mất deal").map(s=>`<span><b style="background:${SCOL[s]}"></b>${esc(s)}</span>`).join("");
+  const pl=plan(arr,t),isDue=id=>pl.ids.has(id);
   const w7=addDays(t,-7),act=members();
   // người ngừng hoạt động (hoặc đã bị xóa khỏi nhóm) mà còn giữ khách thì vẫn hiện, để thấy khách cần giao lại
   const names=act.concat([...new Set(arr.map(([,c])=>c.owner).filter(o=>o&&!act.includes(o)))].sort((a,b)=>a.localeCompare(b,"vi")));
   const offTag=n=>act.includes(n)?"":[...T.values()].some(m=>m.name===n)?"Ngừng hoạt động":"Không còn trong nhóm";
   const statRow=(label,list,calls,tag)=>{const tot=list.length||1;
     const stk=STAGES.concat("Mất deal").map(s=>{const n=list.filter(([,c])=>(c.status||"Data mới")===s).length;return n?`<span style="width:${n/tot*100}%;background:${SCOL[s]}" title="${esc(s)}: ${n}"></span>`:""}).join("");
-    const due=list.filter(([,c])=>needsCall(c,t)).length,un=list.filter(([id,c])=>prog(id,c,t).untouched).length;
+    const due=list.filter(([id])=>isDue(id)).length,wt=pl.wait.filter(x=>(x[1].owner||"")===(list[0]?list[0][1].owner||"":null)).length,un=list.filter(([id,c])=>prog(id,c,t).untouched).length;
     const q=list.filter(([,c])=>c.status==="Đã báo giá").length,w=list.filter(([,c])=>c.status==="Chốt").length;
     const ns=list.filter(([,c])=>isOpen(c)&&!c.nextDate).length;
-    return `<tr><td><strong>${esc(label)}</strong>${tag?`<span class="sub warnTxt">${esc(tag)}, cần giao lại khách</span>`:""}</td><td class="num">${list.length}</td><td><div class="stk">${stk}</div></td><td class="num ${due?"warnTxt":""}">${due}</td><td class="num ${un?"warnTxt":""}">${calls==null?"—":un}</td><td class="num">${ns}</td><td class="num">${calls==null?"—":calls}</td><td class="num">${q} / ${w}</td></tr>`};
+    return `<tr><td><strong>${esc(label)}</strong>${tag?`<span class="sub warnTxt">${esc(tag)}, cần giao lại khách</span>`:""}</td><td class="num">${list.length}</td><td><div class="stk">${stk}</div></td><td class="num ${due?"warnTxt":""}">${due}${wt?`<span class="sub">${wt} chờ lượt sau</span>`:""}</td><td class="num ${un?"warnTxt":""}">${calls==null?"—":un}</td><td class="num">${ns}</td><td class="num">${calls==null?"—":calls}</td><td class="num">${q} / ${w}</td></tr>`};
   const rowsT=names.map(n=>statRow(n,arr.filter(([,c])=>c.owner===n),L.filter(l=>isCall(l)&&l.by===n&&l.date>w7&&l.date<=t).length,offTag(n)));
   const unA=arr.filter(([,c])=>!c.owner);
   $("#teamTbl").innerHTML=rowsT.join("")+statRow("Chưa giao",unA,null)||"";
@@ -864,15 +935,15 @@ function renderTeam(arr,t){
   targetSel("#poolTo","— Chọn người tư vấn —");bulkUI();
   // lanes
   const open=new Set([...document.querySelectorAll("details.lane[open]")].map(d=>d.dataset.n));
-  $("#lanes").innerHTML=names.map(n=>{const list=arr.filter(([,c])=>c.owner===n).sort((a,b)=>(needsCall(b[1],t)?1:0)-(needsCall(a[1],t)?1:0)||rank(a[1])-rank(b[1]));
-    const due=list.filter(([,c])=>needsCall(c,t)).length;
+  $("#lanes").innerHTML=names.map(n=>{const list=arr.filter(([,c])=>c.owner===n).sort((a,b)=>isDue(b[0])-isDue(a[0])||rank(a[1])-rank(b[1]));
+    const due=list.filter(([id])=>isDue(id)).length;
     return `<details class="lane" data-n="${esc(n)}" ${open.has(n)?"open":""}><summary><span>${esc(n)}${offTag(n)?` <span class="chip">${esc(offTag(n))}</span>`:""}</span><span class="note">${list.length} khách${due?` · <span class="warnTxt">${due} cần gọi</span>`:""}</span></summary>
       ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>Doanh nghiệp</th><th>Tiến độ</th><th>Ngày giao</th><th>Liên hệ từ khi giao</th><th>Việc tiếp theo</th></tr></thead><tbody>${list.map(([id,c])=>{const p=prog(id,c,t),nc=needsCall(c,t);
         return `<tr data-open="${esc(id)}" tabindex="0"><td><strong>${esc(c.name)}</strong><span class="sub"><span class="t-${esc(c.temp)}">● ${esc(tl(c))}</span> · ${esc(c.prov||"")}</span></td><td>${stepper(c)}</td><td>${esc(vn(p.since))}${p.daysA!=null?`<span class="sub">${p.daysA} ngày</span>`:""}</td><td class="num">${p.n}${p.untouched?`<span class="sub warnTxt">Chưa liên hệ</span>`:`<span class="sub">gần nhất ${esc(vn(c.last))}</span>`}</td><td>${esc(c.next||"—")}${c.nextDate?`<span class="sub ${nc&&nc.late?"warnTxt":""}">${esc(vn(c.nextDate))}</span>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Chưa được giao khách nào.</p>`}
     </details>`}).join("")||`<div class="empty">Thêm người tư vấn để bắt đầu phân công.</div>`;
   const m30=addDays(t,-30),list=[...T.entries()].sort((a,b)=>(b[1].active!==false)-(a[1].active!==false)||String(a[1].name).localeCompare(String(b[1].name),"vi"));
   $("#teamList").innerHTML=list.map(([id,m])=>{
-    const mine=arr.filter(([,c])=>c.owner===m.name),dueN=mine.filter(([,c])=>needsCall(c,t)).length,hot=mine.filter(([,c])=>c.temp==="Hot"||c.temp==="Warm").length;
+    const mine=arr.filter(([,c])=>c.owner===m.name),dueN=mine.filter(([id])=>isDue(id)).length,hot=mine.filter(([,c])=>c.temp==="Hot"||c.temp==="Warm").length;
     const calls=L.filter(l=>isCall(l)&&l.by===m.name&&l.date>m30&&l.date<=t).length;
     return `<article class="card"${m.active===false?' style="opacity:.6"':""}>
       <div class="row"><span class="chip">${esc(m.role||"Tư vấn viên")}</span>${m.active===false?'<span class="chip">Ngừng hoạt động</span>':""}</div>
@@ -927,8 +998,9 @@ const RESMAP={"Đã trao đổi":[3,"Đã liên lạc"],"Không nghe máy":[1,""
 function hint(){const st=$("#eStatus").value,nd=$("#eNextDate").value;$("#schedHint").textContent=(st==="Chốt"||st==="Mất deal")?"":nd?`Khách sẽ lên hàng đợi ngày ${vn(nd)}.`:"Chưa có lịch hẹn: khách đang mở nên có ngày hẹn tiếp theo.";
   if(held)$("#schedHint").textContent+=` Giữ nguyên giai đoạn vì chưa có tên và SĐT di động/Zalo của người phụ trách; điền ở tab “Thông tin doanh nghiệp” để chuyển sang “${held}”.`}
 function suggest(){if(!cur)return;$("#lOn").checked=true;undoAuto();held="";const res=$("#lRes").value,r=RESMAP[res];if(!r){hint();return}
-  if(!nextTouched&&isOpen({status:$("#eStatus").value})){setAuto("#eNextDate",addDays($("#lDate").value||today(),r[0]));
-    if(!$("#eNext").value)setAuto("#eNext",res==="Từ chối / không nhu cầu"?"Liên hệ lại sau 1 tháng":res==="Đã gửi báo giá"?"Hỏi phản hồi báo giá":"Gọi lại")}
+  if(!nextTouched&&isOpen({status:$("#eStatus").value})){const stop=res==="Không nghe máy"&&noPick(cur)+1>=NOPICK;
+    setAuto("#eNextDate",addDays($("#lDate").value||today(),stop?3:r[0]));
+    if(stop)setAuto("#eNext",FIND);else if(!$("#eNext").value)setAuto("#eNext",res==="Từ chối / không nhu cầu"?"Liên hệ lại sau 1 tháng":res==="Đã gửi báo giá"?"Hỏi phản hồi báo giá":"Gọi lại")}
   if(r[1]){const a=STAGES.indexOf($("#eStatus").value),b=STAGES.indexOf(r[1]);if(a>=0&&b>a){if(r[1]!=="Đủ thông tin liên lạc"&&needsContact(C.get(cur)?.status,r[1])&&!personal(formVals()))held=r[1];else setAuto("#eStatus",r[1])}}
   hint()}
 ["#lRes","#lCh"].forEach(s=>$(s).addEventListener("change",suggest));$("#lNote").addEventListener("input",()=>{if(!$("#lOn").checked)suggest()});
@@ -939,6 +1011,22 @@ $("#qd").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/\b(cong ty|cty|ctcp|tnhh|co phan|mot thanh vien|mtv|viet nam|vn)\b/g,"").replace(/[^a-z0-9]/g,"");
 function findDup(b){const n=norm(b.name),ph=zalo(b.phone);for(const [id,c] of C){const m=norm(c.name);if(n.length>4&&m&&(m===n||m.includes(n)||n.includes(m)))return c;if(ph&&zalo(c.phone)===ph)return c}return null}
 const F={name:"#eName",prov:"#eProv",sector:"#eSector",sectorDetail:"#eSectorDetail",process:"#eProcess",seu:"#eSeu",contact:"#eContact",role:"#eRole",phone:"#ePhone",email:"#eEmail",src:"#eSrc",need:"#eNeed",note:"#eNote",status:"#eStatus",temp:"#eTemp",next:"#eNext",nextDate:"#eNextDate",owner:"#eOwner"};
+// form dịch vụ: due tự tính theo năm/tháng, trừ khi người dùng tự sửa ngày
+$("#svcBox").innerHTML=SVC.map(s=>`<fieldset data-svc="${s.k}"><legend>${esc(s.name)}</legend><div class="g4">
+  <label>Tình trạng<select data-f="st"><option value="">Chưa ghi</option>${SVST.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
+  <label>Năm làm gần nhất<input data-f="y" type="number" inputmode="numeric" min="2000" max="2099" placeholder="2025"></label>
+  <label>Tháng<select data-f="m"><option value="">Không rõ</option>${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label>
+  <label>Kỳ sau (hạn)<input data-f="due" type="date"></label>
+  <label class="full">Đơn vị đã làm<input data-f="by" placeholder="AHP hoặc tên đơn vị khác"></label></div><p class="note" style="margin:0">${esc(s.tip)}</p></fieldset>`).join("");
+const svF=(k,f)=>$(`[data-svc="${k}"] [data-f="${f}"]`);
+const svcVals=()=>Object.fromEntries(SVC.map(s=>["svc_"+s.k,Object.fromEntries(["st","y","m","by","due"].map(f=>[f,svF(s.k,f).value.trim()]))]));
+let svcBase={};
+function fillSvc(c){for(const s of SVC){const v=svcOf(c,s.k);for(const f of ["st","y","m","by","due"])svF(s.k,f).value=v[f]||""}svcBase=svcVals()}
+const svcChanged=()=>Object.fromEntries(Object.entries(svcVals()).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(svcBase[k])));
+const okYear=y=>/^20\d\d$/.test(y);
+$("#svcBox").addEventListener("input",e=>{const f=e.target.dataset.f,k=e.target.closest("[data-svc]").dataset.svc,s=SVC.find(x=>x.k===k);
+  if((f==="y"||f==="m")&&s.next){const y=svF(k,"y").value;svF(k,"due").value=okYear(y)?s.next(+y,+svF(k,"m").value,{sector:$("#eSector").value}):""}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-find]")){show("help");$("#h-find").scrollIntoView({block:"start"})}});
 let dTab="log",hf="all";
 function dshow(t){dTab=t;for(const b of document.querySelectorAll("[data-dt]")){const on=b.dataset.dt===t;b.setAttribute("aria-selected",on);$("#dp-"+b.dataset.dt).hidden=!on}$(".dbody").scrollTop=0}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dt]");if(b){dshow(b.dataset.dt);return}
@@ -967,7 +1055,7 @@ function openC(id,focusCall,tab){
   $("#lDate").value=today();$("#lRes").selectedIndex=0;$("#lCh").selectedIndex=0;$("#lNote").value="";
   let lastBy="";try{lastBy=localStorage.getItem("crmBy")||""}catch(e){}
   personSel("#lBy",ME()||lastBy||c.owner||"","— Chọn người tư vấn —");
-  $("#lOn").checked=!!focusCall;nextTouched=false;auto={};held="";base=formVals();if(focusCall)suggest();else hint();dupOK=false;$("#saveMsg").textContent="";
+  $("#lOn").checked=!!focusCall;nextTouched=false;auto={};held="";base=formVals();fillSvc(c);if(focusCall)suggest();else hint();dupOK=false;$("#saveMsg").textContent="";
   // tabs: new customer → info first, no call log, no history
   $("#callBox").hidden=!id;$("#dt-hist").hidden=!id;$("#recent").hidden=!id;
   $("#dt-log").firstChild.textContent=id?"Ghi nhận liên hệ":"Giai đoạn & phân công";
@@ -986,14 +1074,14 @@ $("#toastU").onclick=async()=>{const f=undoFn;undoFn=null;$("#toast").hidden=tru
 let qbusy=false;
 async function quick(id,kind,btn){const c=C.get(id);if(!c||!db||qbusy)return;qbusy=true;btn.disabled=true;
   const t=today(),now=new Date().toISOString(),by=ME()||c.owner||"";
-  const res={nopick:"Không nghe máy",later:"Hẹn gọi lại",sent:"Đã gửi tài liệu"}[kind],nd=addDays(t,{nopick:1,later:2,sent:3}[kind]);
+  const res={nopick:"Không nghe máy",later:"Hẹn gọi lại",sent:"Đã gửi tài liệu"}[kind],stop=kind==="nopick"&&noPick(id)+1>=NOPICK,nd=addDays(t,stop?3:{nopick:1,later:2,sent:3}[kind]);
   const prev={last:c.last||"",next:c.next||"",nextDate:c.nextDate||"",status:c.status||"Data mới",updated:c.updated||""};
   try{const ref=await db.collection("logs").add({cid:id,date:t,ch:kind==="sent"?"Zalo":"Gọi điện",res,note:"",by,at:now});
-    const upd={last:t>(c.last||"")?t:c.last,nextDate:nd,next:kind==="nopick"?"Gọi lại (lần trước không nghe máy)":kind==="sent"?"Hỏi phản hồi tài liệu đã gửi":(c.next||"Gọi lại theo hẹn"),updated:now};
+    const upd={last:t>(c.last||"")?t:c.last,nextDate:nd,next:stop?FIND:kind==="nopick"?"Gọi lại (lần trước không nghe máy)":kind==="sent"?"Hỏi phản hồi tài liệu đã gửi":(c.next||"Gọi lại theo hẹn"),updated:now};
     const up=kind!=="nopick"&&STAGES.includes(c.status||"Data mới")&&needsContact(c.status,"Đã liên lạc"),hold=up&&!personal(c);
     if(up&&!hold)upd.status="Đã liên lạc";
     await db.doc("customers/"+id).update(upd);
-    toast(`${c.name}: ${res} · hẹn ${vn(nd)}${hold?" · giữ giai đoạn vì chưa có tên và SĐT di động/Zalo của đầu mối":""}`,async()=>{await ref.delete();await db.doc("customers/"+id).update(prev)})}
+    toast(`${c.name}: ${res}${stop?` ${NOPICK} lần liên tiếp, cần tìm số hoặc đầu mối khác`:""} · hẹn ${vn(nd)}${hold?" · giữ giai đoạn vì chưa có tên và SĐT di động/Zalo của đầu mối":""}`,async()=>{await ref.delete();await db.doc("customers/"+id).update(prev)})}
   catch(err){toast("Không lưu được: "+(err&&err.message||err))}finally{qbusy=false;btn.disabled=false}}
 
 let saving=false;
@@ -1009,6 +1097,8 @@ $("#frm").addEventListener("submit",async e=>{
   const merged=cur?{...C.get(cur),...changed}:body;
   const was=cur?(C.get(cur)||{}).status:"";
   if((merged.status==="Đủ thông tin liên lạc"||("status" in changed&&needsContact(was,merged.status)))&&!personal(merged)){dshow("info");$("#saveMsg").textContent=`Trạng thái “${merged.status}” cần tên người cụ thể và SĐT di động hoặc Zalo cá nhân của họ. Số tổng đài, số bàn, Zalo OA không tính.`;$("#eContact").focus();return}
+  const svc=svcChanged();
+  for(const s of SVC){const v=svc["svc_"+s.k];if(v&&(!svF(s.k,"y").validity.valid||(v.y&&!okYear(v.y)))){dshow("svc");$("#saveMsg").textContent=`${s.name}: năm làm gần nhất cần đủ 4 số, ví dụ 2025.`;svF(s.k,"y").focus();return}}
   if(!cur&&!dupOK){const d=findDup(body);if(d){dupOK=true;$("#saveMsg").textContent=`Có thể trùng với “${d.name}”. Kiểm tra lại, hoặc bấm Lưu lần nữa để vẫn thêm.`;return}}
   saving=true;$("#saveBtn").disabled=true;$("#saveMsg").textContent="Đang lưu…";
   try{
@@ -1016,7 +1106,8 @@ $("#frm").addEventListener("submit",async e=>{
     const logNote=$("#lNote").value.trim(),res=$("#lRes").value,by=$("#lBy").value.trim();
     try{localStorage.setItem("crmBy",by)}catch(x){}
     if(cur){
-      const old=C.get(cur)||{};body=changed;
+      const old=C.get(cur)||{};body={...changed,...svc};
+      if("contact" in changed||"phone" in changed)body.contactAt=now;
       // a log is recorded if the user wrote a note, or changed the result from default
       const doLog=$("#lOn").checked;
       const d=$("#lDate").value||today();
@@ -1028,7 +1119,7 @@ $("#frm").addEventListener("submit",async e=>{
       await db.doc("customers/"+cur).update(body);
       if(ownerChanged)await db.collection("logs").add({cid:cur,date:today(),ch:"Phân công",res:body.owner?(old.owner?`Chuyển từ ${old.owner} sang ${body.owner}`:`Giao cho ${body.owner}`):`Bỏ phân công (trước: ${old.owner})`,note:"",by:"",at:now});
     }else{
-      body.created=today();body.updated=now;body.last="";body.assignedAt=body.owner?today():"";
+      Object.assign(body,svc);body.created=today();body.updated=now;body.last="";body.assignedAt=body.owner?today():"";
       await db.collection("customers").add(body);
     }
     $("#dlg").close();
