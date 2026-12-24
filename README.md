@@ -1,6 +1,6 @@
 # AHP CRM
 
-Trang chăm sóc khách hàng AHP (một file index.html). Dữ liệu và đăng nhập: Supabase project ahp-crm (nofwbwleegtlsgarobuf).
+Trang tư vấn khách hàng AHP (một file index.html). Dữ liệu và đăng nhập: Supabase project ahp-crm (nofwbwleegtlsgarobuf).
 
 ## Cấu trúc cơ sở dữ liệu
 `supabase/migrations` là bản chép đúng các migration đã chạy trên Supabase, theo thứ tự. Để dựng lại trên một project mới, chạy lần lượt theo tên file, rồi triển khai hàm `supabase/functions/crm-admin` (tắt verify JWT) và thêm quản lý đầu tiên vào bảng `crm_invites`. Khi đổi cấu trúc trên Supabase, thêm file migration tương ứng vào đây.
