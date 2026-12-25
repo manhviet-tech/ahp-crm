@@ -336,7 +336,6 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
 @media(max-width:700px){.g4{grid-template-columns:1fr 1fr}}
 .filters{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.filters .q{grid-column:span 2}
 .is-member .admin-only,.is-member .ck{display:none!important}
-.authBox .lnk{background:none;border:0;padding:0;min-height:44px;font:500 14px Inter,sans-serif;color:var(--mute);text-decoration:underline;cursor:pointer;justify-self:start}
 .linkOut{display:grid;gap:8px;padding:14px;border-radius:10px;background:var(--soft)}
 .linkOut input{width:100%;min-height:44px;font-size:14px}
 #me:disabled{opacity:1}
@@ -687,7 +686,6 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
   <button class="btn pri" type="submit" id="aGo">Vào trang</button>
   <p class="note" id="aMsg" role="alert" style="margin:0"></p>
   <p class="note" id="aHelp" style="margin:0">Quên mật khẩu hoặc chưa có link đặt mật khẩu: nhắn quản lý để nhận link mới.</p>
-  <button class="lnk" type="button" id="aSwap"></button>
 </form></div>
 <div id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastU">Hoàn tác</button></div>
 <datalist id="srcs"><option>Hội thảo 3</option><option>Telesale</option><option>Facebook</option><option>Giới thiệu</option><option>Hội thảo 18/12/2025</option></datalist>
@@ -1175,8 +1173,8 @@ function makeDb(){
     }}
   };
   return api}
-// Mỗi người một tài khoản. Tài khoản chung cũ chỉ còn dùng trong lúc cả nhóm chuyển sang.
-const SHARED_EMAIL="nhomtuvan@ahp-crm.app",INVITE=/^#dat-mat-khau=([0-9a-f]+)$/;
+// Mỗi người một tài khoản. Tài khoản chung cũ chỉ còn để sao lưu, trang không cho vào.
+const INVITE=/^#dat-mat-khau=([0-9a-f]+)$/;
 async function admin(action,body){const {data,error}=await sb.functions.invoke("crm-admin",{body:{action,...body}});
   if(error)throw new Error("Không kết nối được máy chủ. Thử lại sau ít phút.");if(data&&data.error)throw new Error(data.error);return data}
 // trả về "" nếu vào được, hoặc câu giải thích vì sao không
@@ -1196,16 +1194,15 @@ async function crmLogin(){
     if(session){try{const w=await loadAcc(session.user);if(!w){if(why)toast(why);return makeDb()}why=w;await sb.auth.signOut({scope:"local"})}
       catch(e){msg("Không kiểm tra được tài khoản. Kiểm tra mạng rồi tải lại trang.",1);return null}}}
   const say=(t,err)=>{$("#aMsg").classList.toggle("err",!!err);$("#aMsg").textContent=t};
-  const paint=()=>{const set=mode==="set",sh=mode==="shared";
-    $("#aMailL").hidden=sh;$("#aMail").readOnly=set;$("#aPass2L").hidden=!set;$("#aPassT").textContent=set?"Mật khẩu mới (ít nhất 8 ký tự)":sh?"Mật khẩu chung":"Mật khẩu";
+  const paint=()=>{const set=mode==="set";
+    $("#aMail").readOnly=set;$("#aPass2L").hidden=!set;$("#aPassT").textContent=set?"Mật khẩu mới (ít nhất 8 ký tự)":"Mật khẩu";
     $("#aPass").autocomplete=set?"new-password":"current-password";$("#aGo").textContent=set?"Lưu mật khẩu và vào trang":"Vào trang";
-    if(!set)$("#aLead").textContent=sh?"Tài khoản chung chỉ dùng tạm trong lúc chuyển sang tài khoản riêng.":"Đăng nhập bằng tài khoản riêng của bạn. Trình duyệt sẽ nhớ cho các lần sau.";
-    $("#aHelp").hidden=set;$("#aSwap").hidden=set;$("#aSwap").textContent=sh?"Dùng tài khoản riêng":"Chưa có tài khoản riêng? Dùng mật khẩu chung";
+    if(!set)$("#aLead").textContent="Đăng nhập bằng tài khoản riêng của bạn. Trình duyệt sẽ nhớ cho các lần sau.";
+    $("#aHelp").hidden=set;
     setTimeout(()=>$(mode==="mail"&&!$("#aMail").value?"#aMail":"#aPass").focus(),0)};
-  $("#aSwap").onclick=()=>{mode=mode==="shared"?"mail":"shared";$("#aPass").value="";say("");paint()};
   $("#auth").hidden=false;paint();if(why)say(why,1);
   return new Promise(resolve=>{
-    $("#aForm").addEventListener("submit",async e=>{e.preventDefault();if($("#aGo").disabled)return;const pw=$("#aPass").value,email=mode==="shared"?SHARED_EMAIL:$("#aMail").value.trim().toLowerCase();
+    $("#aForm").addEventListener("submit",async e=>{e.preventDefault();if($("#aGo").disabled)return;const pw=$("#aPass").value,email=$("#aMail").value.trim().toLowerCase();
       if(!email){say("Nhập email.",1);return}
       if(!pw){say("Nhập mật khẩu.",1);return}
       if(mode==="set"&&pw.length<8){say("Mật khẩu cần ít nhất 8 ký tự.",1);return}
@@ -1214,7 +1211,7 @@ async function crmLogin(){
       try{
         if(mode==="set"){await admin("activate",{code,password:pw});mode="mail";code="";history.replaceState(null,"",location.pathname+location.search);paint()}
         const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
-        if(error){say(/invalid/i.test(error.message)?(mode==="shared"?"Mật khẩu không đúng.":"Email hoặc mật khẩu không đúng."):"Không đăng nhập được: "+error.message,1);return}
+        if(error){say(/invalid/i.test(error.message)?"Email hoặc mật khẩu không đúng.":"Không đăng nhập được: "+error.message,1);return}
         const w=await loadAcc(data.user);
         if(w){await sb.auth.signOut({scope:"local"});mode="mail";$("#aPass").value="";paint();say(w,1);return}
         if(ACC.role!=="shared")setME(ACC.team_id||"");
