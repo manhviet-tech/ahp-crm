@@ -8,7 +8,7 @@ Trang tư vấn khách hàng AHP (một file index.html). Dữ liệu và đăng
 ## Tài khoản
 - **Quản lý** (`admin`): làm được mọi việc, giao khách, tạo link đặt mật khẩu ở cuối tab “Phân công & tiến độ”.
 - **Người tư vấn** (`member`): xem tất cả, chỉ sửa khách giao cho mình.
-- **Tài khoản chung cũ** (`shared`): còn dùng được trong lúc chuyển đổi. Khi mọi người đã có mật khẩu riêng, đổi `role` của nó thành `backup`: chỉ còn đọc, để sao lưu hằng đêm vẫn chạy. Khi cần khôi phục dữ liệu, tạm đổi lại thành `shared`.
+- **Tài khoản chung cũ** (`backup`, khóa từ 25/12/2026): chỉ đọc, để sao lưu hằng đêm chạy. Trang không cho đăng nhập bằng tài khoản này. Khi cần khôi phục dữ liệu, tạm đổi `role` thành `shared`, xong đổi lại.
 
 Quyền được kiểm tra ở cơ sở dữ liệu, không chỉ ở giao diện. Đặt “Ngừng hoạt động” cho một người thì người đó mất quyền vào ngay.
 
