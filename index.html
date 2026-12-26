@@ -64,6 +64,8 @@ label>input,label>select,label>textarea{margin-top:4px}
 /* table */
 .filters{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));gap:10px}
 @media(max-width:800px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+.filters.logF{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:end}
+@media(max-width:800px){.filters.logF{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
@@ -433,7 +435,14 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
 
   <section id="v-log" class="sec" hidden>
     <div class="secH"><h2>Nhật ký liên hệ</h2><span class="note" id="logCount"></span></div>
+    <div class="filters logF">
+      <label>Người tư vấn<select id="gO"><option value="">Tất cả</option><option value="-">Chưa ghi người</option></select></label>
+      <label>Khách hàng<input id="gC" type="search" list="gCs" autocomplete="off" placeholder="Chọn hoặc gõ tên doanh nghiệp"></label>
+      <button class="btn" type="button" id="gClear" disabled>Bỏ lọc</button>
+      <datalist id="gCs"></datalist>
+    </div>
     <div id="logList" class="logs"></div>
+    <button class="btn" type="button" id="logMore" style="justify-self:center" hidden>Xem thêm</button>
   </section>
 
   <section id="v-help" class="sec" hidden>
@@ -916,11 +925,26 @@ function renderFunnel(arr,t){
   const lost=arr.filter(([,c])=>c.status==="Mất deal");
   $("#cLost").innerHTML=lost.map(([id,c])=>`<div class="log"><time>${esc(vn(c.last))}</time><div><a href="#" data-open="${esc(id)}">${esc(c.name)}</a><div class="note">${esc(c.note||"—")}</div></div></div>`).join("")||`<p class="note">Chưa có deal mất.</p>`;
 }
+const LOG_PAGE=150;
+let logMax=LOG_PAGE,logNames="";
+// bỏ dấu và chữ hoa để gõ "xi mang" vẫn ra "Xi măng"
+const fold=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase().trim().replace(/\s+/g," ");
 function renderLog(){if($("#dlg").open&&cur)renderHist();
-  const s=[...L].sort((a,b)=>b.date.localeCompare(a.date)||String(b.at||"").localeCompare(String(a.at||""))).slice(0,150);
-  $("#logCount").textContent=`${L.length} lượt · hiển thị 150 lượt mới nhất`;
-  $("#logList").innerHTML=s.map(l=>{const c=C.get(l.cid);return `<div class="log"><time>${esc(vn(l.date))}</time><div><a href="#" data-open="${esc(l.cid)}">${esc(c?c.name:"(đã xóa)")}</a> <span class="note">· ${esc(l.ch||"")}${l.by?" · "+esc(l.by):""}</span><div>${esc(l.res)}${l.note?" — "+esc(l.note):""}</div></div></div>`}).join("")||`<div class="empty">Chưa có lượt liên hệ nào.</div>`;
+  const byName=(a,b)=>a.localeCompare(b,"vi");
+  fillSel("#gO",[...new Set(members().concat(L.map(l=>l.by).filter(Boolean)))].sort(byName),1);
+  const has=new Set(L.map(l=>l.cid)),names=[...C].filter(([id,c])=>has.has(id)&&c.name).map(([,c])=>c.name).sort(byName).map(n=>`<option value="${esc(n)}"></option>`).join("");
+  if(names!==logNames){logNames=names;$("#gCs").innerHTML=names}
+  const O=$("#gO").value,q=fold($("#gC").value),on=!!(O||q);
+  // gõ đúng cả tên thì chỉ lấy khách đó, gõ một phần thì lấy mọi khách có tên chứa phần đó
+  let ids=null;if(q){const m=[...C].map(([id,c])=>[id,fold(c.name)]).filter(([,n])=>n.includes(q)),ex=m.filter(([,n])=>n===q);ids=new Set((ex.length?ex:m).map(([id])=>id))}
+  const rows=L.filter(l=>(!O||(O==="-"?isCall(l)&&!l.by:l.by===O))&&(!ids||ids.has(l.cid))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.at||"").localeCompare(String(a.at||""))),s=rows.slice(0,logMax);
+  $("#logCount").textContent=(on?`${rows.length} / ${L.length} lượt`:`${L.length} lượt`)+(rows.length>s.length?` · hiển thị ${s.length} lượt mới nhất`:"");
+  $("#gClear").disabled=!on;$("#logMore").hidden=rows.length<=s.length;
+  $("#logList").innerHTML=s.map(l=>{const c=C.get(l.cid);return `<div class="log"><time>${esc(vn(l.date))}</time><div><a href="#" data-open="${esc(l.cid)}">${esc(c?c.name:"(đã xóa)")}</a> <span class="note">· ${esc(l.ch||"")}${l.by?" · "+esc(l.by):""}</span><div>${esc(l.res)}${l.note?" — "+esc(l.note):""}</div></div></div>`}).join("")||`<div class="empty">${on?"Không có lượt nào khớp bộ lọc.":"Chưa có lượt liên hệ nào."}</div>`;
 }
+["#gO","#gC"].forEach(s=>$(s).addEventListener("input",()=>{logMax=LOG_PAGE;renderLog()}));
+$("#gClear").onclick=()=>{$("#gO").value="";$("#gC").value="";logMax=LOG_PAGE;renderLog()};
+$("#logMore").onclick=()=>{logMax+=LOG_PAGE;renderLog()};
 
 // luôn nhận toàn bộ khách: tab này so sánh cả nhóm, không lọc theo ô "Tôi là"
 function renderTeam(arr,t){
