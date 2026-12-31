@@ -212,6 +212,7 @@ dialog#dlg{overflow:hidden;width:min(800px,calc(100vw - 24px))}
 .dtabs b:empty{display:none}
 .dbody{flex:1;overflow:auto;padding:16px 20px 20px;min-height:0}
 .dp{display:grid;gap:16px}
+.dfoot .btn{flex-shrink:0}
 .dfoot{flex:none;display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surf)}
 .dfoot .note{margin-right:auto}
 .recent{display:grid;gap:6px;padding:12px 14px;border-radius:10px;background:var(--soft)}
@@ -410,7 +411,7 @@ details.faq .fb ul,details.faq .fb ol{margin:0;padding-left:20px;display:grid;ga
 
   <section id="v-team" class="sec" hidden>
     <div class="secH"><h2>Tiến độ theo người tư vấn</h2><button class="btn admin-only" type="button" id="addTeamBtn2">+ Thêm người tư vấn</button></div>
-    <div class="rule"><strong>Quy ước tư vấn:</strong> liên hệ khách trong 2 ngày kể từ khi nhận; khách đang mở luôn có lịch hẹn tiếp theo. Khách vi phạm sẽ tự lên hàng đợi của người phụ trách. Mỗi người có tối đa <b class="capN"></b> khách mỗi ngày; lịch đã hẹn với khách luôn hiện đủ. Phần còn lại chờ lượt sau.</div>
+    <div class="rule"><strong>Quy ước tư vấn:</strong> liên hệ khách trong 2 ngày kể từ khi nhận; khách đang mở luôn có lịch hẹn tiếp theo. Khách đã liên hệ mà không có lịch hẹn sẽ tự lên lại hàng đợi sau <b class="noschedN"></b> ngày. Mỗi người có tối đa <b class="capN"></b> khách mỗi ngày; lịch đã hẹn với khách luôn hiện đủ. Phần còn lại chờ lượt sau.</div>
     <div class="legend" id="stageLegend"></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Người tư vấn</th><th>Được giao</th><th>Giai đoạn khách</th><th>Cần gọi hôm nay</th><th>Chưa liên hệ sau khi giao</th><th>Không có lịch hẹn</th><th>Liên hệ 7 ngày</th><th>Báo giá / Chốt</th></tr></thead><tbody id="teamTbl"></tbody></table></div>
 
@@ -756,6 +757,7 @@ const svcOf=(c,k)=>c["svc_"+k]||{};
 function renewal(c,t){let b=null;for(const s of SVC){const v=svcOf(c,s.k);if(!v.due||v.st==="Không có nhu cầu"||v.st==="AHP đang làm")continue;
     if(t>=addDays(v.due,-s.lead)&&(!b||v.due<b.due))b={name:s.name,due:v.due}}return b}
 const RENEW_REST=14;
+const NOSCHED=3; // số ngày sau lần liên hệ cuối thì khách không có lịch hẹn tự lên lại hàng đợi
 function needsCall(c,t){
   if(!isOpen(c)&&!renewal(c,t))return null;
   if(!isOpen(c)&&!(c.nextDate&&c.nextDate<=t&&c.nextDate>(c.last||""))){if(c.nextDate&&c.nextDate>t)return null;return renewCall(c,t)}
@@ -763,8 +765,9 @@ function needsCall(c,t){
   {const n=c.nextDate?null:renewCall(c,t);if(n)return n}
   if(c.owner&&c.assignedAt&&!(c.last&&c.last>=c.assignedAt)){const d=days(c.assignedAt,t);if(d>=2)return {late:true,kind:"untouched",why:`Đã nhận ${d} ngày, chưa liên hệ lần nào`,date:c.assignedAt};
     return {late:false,kind:"fresh",why:`Mới được giao${d?" hôm qua":" hôm nay"}, cần liên hệ trong 2 ngày`,date:c.assignedAt}}
-  if(!c.nextDate&&(c.temp==="Hot"||c.temp==="Warm"||c.status==="Đã báo giá"||c.status==="Đang tư vấn")){
-    const gap=c.last?days(c.last,t):999; if(gap>14)return {late:true,kind:"nosched",why:`Chưa liên hệ ${gap>900?"lần nào":gap+" ngày"} — cần đặt lịch`,date:c.last};
+  // đang mở mà không có lịch hẹn: nhắc lại sau NOSCHED ngày; khách chưa liên hệ lần nào thì chỉ nhắc nếu đang nóng
+  if(!c.nextDate&&(c.last||c.temp==="Hot"||c.temp==="Warm"||c.status==="Đã báo giá"||c.status==="Đang tư vấn")){
+    const gap=c.last?days(c.last,t):999; if(gap>=NOSCHED)return {late:true,kind:"nosched",why:`Chưa liên hệ ${gap>900?"lần nào":gap+" ngày"} — cần đặt lịch`,date:c.last};
   }
   return null;
 }
@@ -773,7 +776,7 @@ function renewCall(c,t){const n=renewal(c,t);if(!n||(c.last&&days(c.last,t)<RENE
   return {late:n.due<t,kind:"renew",why:`${n.name}: ${n.due<t?"đã quá kỳ":"đến kỳ"} ${vn(n.due)}`,date:n.due}}
 // ---- thứ tự ưu tiên và hạn mức mỗi ngày
 const CAP=15; // số khách mỗi người mỗi ngày
-document.querySelectorAll(".capN").forEach(e=>e.textContent=CAP);
+document.querySelectorAll(".capN").forEach(e=>e.textContent=CAP);document.querySelectorAll(".noschedN").forEach(e=>e.textContent=NOSCHED);
 let sigC=new Map();
 // đọc ghi chú và lịch sử để biết khách từng hỏi báo giá, từng dự hội thảo hay đã có đơn vị khác
 function signals(){sigC=new Map();const by=new Map();for(const l of L)if(isCall(l))by.set(l.cid,(by.get(l.cid)||"")+" | "+(l.res||"")+" "+(l.note||""));
@@ -1026,7 +1029,7 @@ $("#tfrm").addEventListener("submit",async e=>{e.preventDefault();if(tsaving)ret
 document.addEventListener("click",e=>{if(e.target.matches("input[type=checkbox]")||e.target.closest("td.ck"))return;const o=e.target.closest("[data-open]");if(!o)return;e.preventDefault();openC(o.dataset.open,!!o.dataset.call,o.dataset.tab)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-open]"))openC(e.target.dataset.open)});
 $("#addBtn").onclick=()=>openC(null);
-let nextTouched=false,dupOK=false;
+let nextTouched=false,dupOK=false,noDateOK=false;
 // base: giá trị trên form lúc mở, để khi lưu chỉ gửi ô đã sửa. auto: các ô do gợi ý tự điền, để trả lại khi đổi kết quả hoặc bỏ ghi
 let base={},auto={},held="";
 const formVals=()=>{const b={};for(const [k,s] of Object.entries(F))b[k]=$(s).value.trim();return b};
@@ -1096,7 +1099,7 @@ function openC(id,focusCall,tab){
   if(!id&&isMem())$("#eOwner").value=ME();
   const ro=!!id&&!canEdit(c);focusCall=focusCall&&!ro;
   for(const f of document.querySelectorAll("#frm fieldset"))f.disabled=ro;$("#saveBtn").hidden=$("#saveBtn").disabled=ro;$("#eOwner").disabled=$("#lBy").disabled=isMem();
-  $("#lOn").checked=!!focusCall;nextTouched=false;auto={};held="";base=formVals();fillSvc(c);if(focusCall)suggest();else hint();dupOK=false;$("#saveMsg").textContent=ro?(c.owner?`Khách của ${c.owner}. Chỉ ${c.owner} hoặc quản lý sửa được.`:"Khách chưa giao. Nhờ quản lý giao cho bạn để sửa."):"";
+  $("#lOn").checked=!!focusCall;nextTouched=false;auto={};held="";base=formVals();fillSvc(c);if(focusCall)suggest();else hint();dupOK=noDateOK=false;$("#saveMsg").textContent=ro?(c.owner?`Khách của ${c.owner}. Chỉ ${c.owner} hoặc quản lý sửa được.`:"Khách chưa giao. Nhờ quản lý giao cho bạn để sửa."):"";
   // tabs: new customer → info first, no call log, no history
   $("#callBox").hidden=!id;$("#dt-hist").hidden=!id;$("#recent").hidden=!id;
   $("#dt-log").firstChild.textContent=id?"Ghi nhận liên hệ":"Giai đoạn & phân công";
@@ -1141,6 +1144,9 @@ $("#frm").addEventListener("submit",async e=>{
   const svc=svcChanged();
   for(const s of SVC){const v=svc["svc_"+s.k];if(v&&(!svF(s.k,"y").validity.valid||(v.y&&!okYear(v.y)))){dshow("svc");$("#saveMsg").textContent=`${s.name}: năm làm gần nhất cần đủ 4 số, ví dụ 2025.`;svF(s.k,"y").focus();return}}
   if(!cur&&!dupOK){const d=findDup(body);if(d){dupOK=true;$("#saveMsg").textContent=`Có thể trùng với “${d.name}”. Kiểm tra lại, hoặc bấm Lưu lần nữa để vẫn thêm.`;return}}
+  // ngày gõ dở thì trình duyệt trả về rỗng, nên phải chặn để không mất lịch hẹn
+  if($("#eNextDate").validity.badInput){dshow("log");$("#saveMsg").textContent="Ngày hẹn chưa đủ ngày, tháng, năm.";$("#eNextDate").focus();return}
+  if(cur&&!noDateOK&&isOpen(merged)&&!merged.nextDate&&($("#lOn").checked||"nextDate" in changed)){noDateOK=true;dshow("log");$("#saveMsg").textContent=`Chưa có ngày hẹn. Chọn ngày, hoặc bấm Lưu lần nữa: trang sẽ nhắc lại sau ${NOSCHED} ngày.`;$("#eNextDate").focus();return}
   saving=true;$("#saveBtn").disabled=true;$("#saveMsg").textContent="Đang lưu…";
   try{
     const now=new Date().toISOString();
