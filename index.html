@@ -212,6 +212,7 @@ dialog#dlg{overflow:hidden;width:min(800px,calc(100vw - 24px))}
 .dtabs b:empty{display:none}
 .dbody{flex:1;overflow:auto;padding:16px 20px 20px;min-height:0}
 .dp{display:grid;gap:16px}
+.dfoot .btn{flex-shrink:0}
 .dfoot{flex:none;display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surf)}
 .dfoot .note{margin-right:auto}
 .recent{display:grid;gap:6px;padding:12px 14px;border-radius:10px;background:var(--soft)}
@@ -1145,7 +1146,7 @@ $("#frm").addEventListener("submit",async e=>{
   if(!cur&&!dupOK){const d=findDup(body);if(d){dupOK=true;$("#saveMsg").textContent=`Có thể trùng với “${d.name}”. Kiểm tra lại, hoặc bấm Lưu lần nữa để vẫn thêm.`;return}}
   // ngày gõ dở thì trình duyệt trả về rỗng, nên phải chặn để không mất lịch hẹn
   if($("#eNextDate").validity.badInput){dshow("log");$("#saveMsg").textContent="Ngày hẹn chưa đủ ngày, tháng, năm.";$("#eNextDate").focus();return}
-  if(cur&&!noDateOK&&isOpen(merged)&&!merged.nextDate&&($("#lOn").checked||"nextDate" in changed)){noDateOK=true;dshow("log");$("#saveMsg").textContent=`Chưa có ngày hẹn tiếp theo. Chọn ngày, hoặc bấm Lưu lần nữa để lưu không hẹn; trang sẽ nhắc lại sau ${NOSCHED} ngày kể từ lần liên hệ gần nhất.`;$("#eNextDate").focus();return}
+  if(cur&&!noDateOK&&isOpen(merged)&&!merged.nextDate&&($("#lOn").checked||"nextDate" in changed)){noDateOK=true;dshow("log");$("#saveMsg").textContent=`Chưa có ngày hẹn. Chọn ngày, hoặc bấm Lưu lần nữa: trang sẽ nhắc lại sau ${NOSCHED} ngày.`;$("#eNextDate").focus();return}
   saving=true;$("#saveBtn").disabled=true;$("#saveMsg").textContent="Đang lưu…";
   try{
     const now=new Date().toISOString();
